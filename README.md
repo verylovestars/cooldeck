@@ -5,6 +5,14 @@ CoolDeck manages headless Linux boards from an iPhone, with no display, keyboard
 > [!WARNING]
 > CoolDeck is at version 0.1.0 and has been tried on one board, a Radxa Zero running Armbian. End-to-end acceptance on that board, physical USB recovery and VoiceOver testing are not finished. See the [known limits](SPEC.md#16-known-limits). Read [SECURITY.md](SECURITY.md) before installing it on a board you care about.
 
+## Screenshots
+
+| Devices | Device details | Wi-Fi | Bluetooth terminal |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/devices.png" width="200" alt="Device list with two saved boards"> | <img src="docs/screenshots/detail.png" width="200" alt="Connected board with its network status and terminal options"> | <img src="docs/screenshots/wifi.png" width="200" alt="Wi-Fi screen with the current network and scan button"> | <img src="docs/screenshots/terminal.png" width="200" alt="Bluetooth terminal running shell commands"> |
+
+Captured in the iOS Simulator with sample data, not from a physical board.
+
 ## Features
 
 - **Enrollment:** scan a per-board QR code, then bind the board to a key held in the iPhone Keychain.
@@ -34,6 +42,7 @@ The QR secret only allows read-only status and ownership enrollment or recovery.
 | `daemon/` | `cooldeckd`, the Linux service, and its tests |
 | `protocol/` | [Wire contract](protocol/README.md) and shared test fixtures |
 | `deploy/` | systemd, polkit, sudoers and OpenSSL files, plus interop checks |
+| `docs/screenshots/` | App screenshots used in this README |
 | `design/` | Pencil source and previews |
 
 [SPEC.md](SPEC.md) describes every part of the system in detail.

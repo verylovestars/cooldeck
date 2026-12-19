@@ -166,9 +166,11 @@ class USBHelperTests(unittest.IsolatedAsyncioTestCase):
 
 class USBSignedBoundaryTests(unittest.IsolatedAsyncioTestCase):
     async def test_signed_vectors_replay_bootstrap_and_power_binding(self):
-        vectors = json.loads((Path(__file__).resolve().parents[2] / "protocol/usb-fixtures.json").read_bytes())
+        vectors = json.loads((Path(__file__).resolve().parents[2] / "protocol/owner-request-fixtures.json").read_bytes())
+        cases = [case for case in vectors["cases"] if case["request"]["operation"].startswith("usb.")]
+        self.assertEqual(len(cases), 3)
         credential = public_credential("owner")
-        for case in vectors["cases"]:
+        for case in cases:
             board = TemporaryBoard()
             self.addCleanup(board.close)
             board.store.replace("owner.enroll", 0, credential[0])

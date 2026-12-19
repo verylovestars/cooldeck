@@ -17,7 +17,6 @@ export PYTHONPATH="$PWD/daemon"
 
 ```sh
 .venv/bin/python -m unittest discover -s daemon/tests
-.venv/bin/python -m unittest discover -s protocol
 .venv/bin/python deploy/ownership_interop.py
 .venv/bin/python deploy/tls_interop_smoke.py
 ```
@@ -43,7 +42,7 @@ Other scripts in `deploy/`, such as `ble_status_smoke.py` and `board_readonly_sm
 ## Rules for changes
 
 - Keep [SPEC.md](SPEC.md) describing the system as it is. Update it in the same commit as the behaviour.
-- Treat `protocol/` profiles and fixtures as a compatibility contract. Update the daemon, app and fixtures together.
+- Treat [protocol/README.md](protocol/README.md) and the fixtures as a compatibility contract. Update them, the daemon and the app together.
 - Fail closed, and return fixed error codes instead of rejected input or system errors.
 - Never log secrets, passwords, signed payloads or terminal contents.
 - Pass user and network data through typed APIs, never through a shell command.

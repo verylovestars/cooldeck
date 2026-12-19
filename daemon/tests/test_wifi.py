@@ -51,7 +51,9 @@ class SignedWiFiTests(unittest.IsolatedAsyncioTestCase):
             await app.respond(peer.session)
 
     async def test_public_cross_language_vectors_dispatch_and_replay_has_no_effect(self):
-        cases = json.loads((Path(__file__).resolve().parents[2] / "protocol" / "wifi-fixtures.json").read_bytes())["cases"]
+        cases = json.loads((Path(__file__).resolve().parents[2] / "protocol" / "owner-request-fixtures.json").read_bytes())["cases"]
+        cases = [case for case in cases if case["request"]["operation"] in ("wifi.scan", "wifi.join")]
+        self.assertEqual(len(cases), 2)
         for case in cases:
             peer, app, bus = self.connection()
             peer.session.challenge = case["payload"]["challenge"]

@@ -15,7 +15,7 @@ Only the latest commit on `main` is supported.
 - **The service account has broad network control.** `deploy/cooldeck-wifi.rules` grants the `cooldeck` user NetworkManager permissions wider than the operations the daemon exposes. A compromise of that account could affect other connections.
 - **SSH host keys are pinned through Bluetooth.** The board sends its host-key fingerprint inside the owner-authenticated session. The app never trusts a key it first sees on the network.
 
-The wire and authorization rules are in the `protocol/*-profile.json` files. The trust model is described in [SPEC.md](SPEC.md#3-identities-and-trust).
+The wire and authorization rules are in [protocol/README.md](protocol/README.md). The trust model is described in [SPEC.md](SPEC.md#3-identities-and-trust).
 
 ## Test material
 

@@ -1,5 +1,6 @@
 {
-  "status": "v1 deterministic language-neutral data and PTY vectors; signed operations are in owner-request-fixtures.json",
+  "warning": "PUBLIC TEST MATERIAL ONLY. Never provision a board with it.",
+  "version": 1,
   "qr": {
     "valid": "{\"version\":1,\"board_id\":\"00112233445566778899aabbccddeeff\",\"bootstrap_secret\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8\"}",
     "secret_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
@@ -10,60 +11,6 @@
       "{\"version\":1,\"board_id\":\"00112233445566778899aabbccddeeff\",\"bo\\u0061rd_id\":\"00112233445566778899aabbccddeeff\",\"bootstrap_secret\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8\"}",
       "{\"version\":1,\"board_id\":\"00112233445566778899aabbccddeeff\",\"bootstrap_secret\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8\",\"unknown\":1}"
     ]
-  },
-  "capabilities": {
-    "unknown": {
-      "version": 1,
-      "capabilities": {
-        "ble_peripheral": {
-          "status": "unknown",
-          "reason": "not_probed"
-        },
-        "network_manager": {
-          "status": "unknown",
-          "reason": "not_probed"
-        },
-        "tailscale": {
-          "status": "unknown",
-          "reason": "not_probed"
-        },
-        "openssh": {
-          "status": "unknown",
-          "reason": "not_probed"
-        },
-        "usb_recovery": {
-          "status": "unknown",
-          "reason": "not_probed"
-        }
-      },
-      "controllers": []
-    },
-    "host_only": {
-      "version": 1,
-      "capabilities": {
-        "ble_peripheral": {
-          "status": "unknown",
-          "reason": "not_probed"
-        },
-        "network_manager": {
-          "status": "unknown",
-          "reason": "not_probed"
-        },
-        "tailscale": {
-          "status": "unknown",
-          "reason": "not_probed"
-        },
-        "openssh": {
-          "status": "unknown",
-          "reason": "not_probed"
-        },
-        "usb_recovery": {
-          "status": "unavailable",
-          "reason": "no_device_controller"
-        }
-      },
-      "controllers": []
-    }
   },
   "pty": [
     {

@@ -28,6 +28,7 @@ struct WiFiRegression {
         var generatedCases: [[String: Any]] = []
         for fixture in fixtures["cases"] as! [[String: Any]] {
             let request = fixture["request"] as! [String: Any]
+            guard ["wifi.scan", "wifi.join"].contains(request["operation"] as! String) else { continue }
             let payload = try verifyProof(request)
             precondition(NSDictionary(dictionary: payload).isEqual(to: fixture["payload"] as! [String: Any]))
             let parameters = payload["parameters"] as! [String: Any]

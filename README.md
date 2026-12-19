@@ -32,7 +32,7 @@ The QR secret only allows read-only status and ownership enrollment or recovery.
 | --- | --- |
 | `ios/` | SwiftUI app and native verification programs |
 | `daemon/` | `cooldeckd`, the Linux service, and its tests |
-| `protocol/` | Wire profiles, shared fixtures and reference codec |
+| `protocol/` | [Wire contract](protocol/README.md) and shared test fixtures |
 | `deploy/` | systemd, polkit, sudoers and OpenSSL files, plus interop checks |
 | `design/` | Pencil source and previews |
 

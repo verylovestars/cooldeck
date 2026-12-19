@@ -2,7 +2,7 @@
 
 PYTHONPATH=daemon python3.14 deploy/wifi_interop.py [--library /path/libcdtls.dylib]
 PYTHONPATH=daemon python3.14 deploy/wifi_interop.py --requests /path/swift-requests.json
-Requests file: same {cases:[{request,payload}]} schema as protocol/wifi-fixtures.json.
+Requests file: same {cases:[{request,payload}]} schema as protocol/owner-request-fixtures.json.
 Only the public ownership fixture key is accepted; no device or system bus is used.
 The fixed fixture challenge is injected ONLY here, after a real temporary mTLS handshake.
 """
@@ -46,8 +46,10 @@ async def main():
     parser.add_argument("--library")
     parser.add_argument("--requests", type=Path)
     args = parser.parse_args()
-    source = args.requests or Path(__file__).resolve().parents[1] / "protocol" / "wifi-fixtures.json"
-    cases = json.loads(source.read_bytes())["cases"]
+    source = args.requests or Path(__file__).resolve().parents[1] / "protocol" / "owner-request-fixtures.json"
+    cases = [case for case in json.loads(source.read_bytes())["cases"]
+             if case["request"]["operation"].startswith("wifi.")]
+    assert cases
     signer = None
     if args.library:
         library = ctypes.CDLL(args.library)

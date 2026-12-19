@@ -2,7 +2,7 @@
 
 This document describes how CoolDeck works today, part by part. It is not a plan. When behaviour changes, change this file in the same commit.
 
-Exact wire fields, bounds and error codes live in `protocol/*.json`. If this file and a protocol profile disagree about the wire, the profile wins and this file needs a fix.
+Exact wire fields, bounds and error codes are in [protocol/README.md](protocol/README.md). If the two disagree about the wire, that file wins and this one needs a fix.
 
 ## 1. Purpose
 
@@ -26,7 +26,7 @@ CoolDeck supports one owner per board. It has no cloud service, account system o
 | Tailscale login helper | `cooldeckd.tailscale_login_helper` | root, one process per request |
 | USB recovery helper | `cooldeckd.usb_control_helper` | root, one process per request |
 | USB DHCP server | `cooldeck-usb-dhcp.service` | dnsmasq, only while USB recovery is enabled |
-| Wire contract | `protocol/` | shared data, fixtures and a reference codec |
+| Wire contract | `protocol/` | documentation and test fixtures, not shipped |
 | Image builder | `deploy/image/` | Docker on a workstation |
 
 ```mermaid

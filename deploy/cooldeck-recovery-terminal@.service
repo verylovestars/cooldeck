@@ -1,0 +1,22 @@
+[Unit]
+Description=CoolDeck owner-authorized administrator recovery terminal
+
+[Service]
+Type=exec
+User=cooldeck-admin
+Group=cooldeck-admin
+StandardInput=socket
+StandardOutput=null
+StandardError=null
+ExecStart=/opt/cooldeck/venv/bin/python -I -B -m cooldeckd.terminal_helper
+RuntimeMaxSec=3600
+TimeoutStopSec=2
+KillMode=control-group
+SendSIGHUP=yes
+UMask=0077
+LimitCORE=0
+MemoryMax=256M
+TasksMax=128
+# Intentional: this separate administrator account has user-approved full sudo.
+# Do not inherit cooldeckd's NoNewPrivileges or filesystem/device restrictions.
+NoNewPrivileges=no

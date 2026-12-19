@@ -1,0 +1,133 @@
+{
+  "warning": "PUBLIC DETERMINISTIC TEST MATERIAL ONLY. Never enrollment credentials, a real network password, or a real board request.",
+  "version": 1,
+  "owner_fixture": "ownership-fixtures.json#owner",
+  "cases": [
+    {
+      "request": {
+        "version": 1,
+        "id": 2,
+        "operation": "wifi.scan",
+        "proof": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImNvb2xkZWNrLW93bmVyLXJlcXVlc3QrandzIn0.eyJ2ZXJzaW9uIjoxLCJib2FyZF9pZCI6IjAwMTEyMjMzNDQ1NTY2Nzc4ODk5YWFiYmNjZGRlZWZmIiwib3BlcmF0aW9uIjoid2lmaS5zY2FuIiwiY2hhbGxlbmdlIjoiQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3YyIsImVwb2NoIjoxLCJyZXF1ZXN0X2lkIjoyLCJjZXJ0aWZpY2F0ZV9zaGEyNTYiOiI2MDNiYTU2YzM2ZmMzYWQ0ODkwMmYyZThhMjc2OWY3MjgzZDFmYmNiYWZmMDU2YTJjYWUwMTkwZmJmY2MxMjgzIiwicGFyYW1ldGVycyI6eyJpbnRlcmZhY2UiOiJ3bGFuMCJ9fQ.rs7SxUN0qbXTQXBUaNlPeofcozaMK7RjkrYZdGI9oL1uwvMgBdgQMMYW-EeVVkbLip3lw2Q1TF2EdIPT6LHpVw"
+      },
+      "payload": {
+        "version": 1,
+        "board_id": "00112233445566778899aabbccddeeff",
+        "operation": "wifi.scan",
+        "challenge": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+        "epoch": 1,
+        "request_id": 2,
+        "certificate_sha256": "603ba56c36fc3ad48902f2e8a2769f7283d1fbcbaff056a2cae0190fbfcc1283",
+        "parameters": {"interface": "wlan0"}
+      }
+    },
+    {
+      "request": {
+        "version": 1,
+        "id": 2,
+        "operation": "wifi.join",
+        "proof": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImNvb2xkZWNrLW93bmVyLXJlcXVlc3QrandzIn0.eyJ2ZXJzaW9uIjoxLCJib2FyZF9pZCI6IjAwMTEyMjMzNDQ1NTY2Nzc4ODk5YWFiYmNjZGRlZWZmIiwib3BlcmF0aW9uIjoid2lmaS5qb2luIiwiY2hhbGxlbmdlIjoiQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3YyIsImVwb2NoIjoxLCJyZXF1ZXN0X2lkIjoyLCJjZXJ0aWZpY2F0ZV9zaGEyNTYiOiI2MDNiYTU2YzM2ZmMzYWQ0ODkwMmYyZThhMjc2OWY3MjgzZDFmYmNiYWZmMDU2YTJjYWUwMTkwZmJmY2MxMjgzIiwicGFyYW1ldGVycyI6eyJpbnRlcmZhY2UiOiJ3bGFuMCIsInNzaWRfaGV4IjoiZDA5YWQwYjBkMTg0ZDBiNSIsInNlY3VyaXR5Ijoid3BhLXBzayIsInBhc3N3b3JkIjoicHVibGljLWZpeHR1cmUtcGFzc3dvcmQifX0.XtGFMAGQZ03lTLOhx8N-XwhrvnbgMO0PzRLU4yBbsaN2KggdGPx-nW_fwf8PQcTPZcVl6Kl9cnL8qSCDk18ORQ"
+      },
+      "payload": {
+        "version": 1,
+        "board_id": "00112233445566778899aabbccddeeff",
+        "operation": "wifi.join",
+        "challenge": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+        "epoch": 1,
+        "request_id": 2,
+        "certificate_sha256": "603ba56c36fc3ad48902f2e8a2769f7283d1fbcbaff056a2cae0190fbfcc1283",
+        "parameters": {"interface": "wlan0", "ssid_hex": "d09ad0b0d184d0b5", "security": "wpa-psk", "password": "public-fixture-password"}
+      }
+    },
+    {
+      "request": {
+        "version": 1,
+        "id": 2,
+        "operation": "wifi.saved",
+        "proof": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImNvb2xkZWNrLW93bmVyLXJlcXVlc3QrandzIn0.eyJ2ZXJzaW9uIjoxLCJib2FyZF9pZCI6IjAwMTEyMjMzNDQ1NTY2Nzc4ODk5YWFiYmNjZGRlZWZmIiwib3BlcmF0aW9uIjoid2lmaS5zYXZlZCIsImNoYWxsZW5nZSI6IkJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2MiLCJlcG9jaCI6MSwicmVxdWVzdF9pZCI6MiwiY2VydGlmaWNhdGVfc2hhMjU2IjoiNjAzYmE1NmMzNmZjM2FkNDg5MDJmMmU4YTI3NjlmNzI4M2QxZmJjYmFmZjA1NmEyY2FlMDE5MGZiZmNjMTI4MyIsInBhcmFtZXRlcnMiOnt9fQ.RFr4b8OUtojA0iLiiisvKkIWrE9lh09cR7z72qbIX7QXwSMOHzWzkzMBUKkb1M-oPMPwrH5BoGOjFcgSHMe8ww"
+      },
+      "payload": {
+        "version": 1,
+        "board_id": "00112233445566778899aabbccddeeff",
+        "operation": "wifi.saved",
+        "challenge": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+        "epoch": 1,
+        "request_id": 2,
+        "certificate_sha256": "603ba56c36fc3ad48902f2e8a2769f7283d1fbcbaff056a2cae0190fbfcc1283",
+        "parameters": {}
+      }
+    },
+    {
+      "request": {
+        "version": 1,
+        "id": 2,
+        "operation": "wifi.forget",
+        "proof": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImNvb2xkZWNrLW93bmVyLXJlcXVlc3QrandzIn0.eyJ2ZXJzaW9uIjoxLCJib2FyZF9pZCI6IjAwMTEyMjMzNDQ1NTY2Nzc4ODk5YWFiYmNjZGRlZWZmIiwib3BlcmF0aW9uIjoid2lmaS5mb3JnZXQiLCJjaGFsbGVuZ2UiOiJCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjIiwiZXBvY2giOjEsInJlcXVlc3RfaWQiOjIsImNlcnRpZmljYXRlX3NoYTI1NiI6IjYwM2JhNTZjMzZmYzNhZDQ4OTAyZjJlOGEyNzY5ZjcyODNkMWZiY2JhZmYwNTZhMmNhZTAxOTBmYmZjYzEyODMiLCJwYXJhbWV0ZXJzIjp7ImNvbm5lY3Rpb25fdXVpZCI6IjExMTExMTExLTIyMjItMzMzMy00NDQ0LTU1NTU1NTU1NTU1NSIsInNzaWRfaGV4IjoiNDM2MTY2NjUifX0.E5YAFpadS_R2si9tiOT6B1wNjZlmFY98CpZotthDGjO2df09jEJa4CqV08SwBmwcKXh2E6Ax66Dz460r6Ne5qw"
+      },
+      "payload": {
+        "version": 1,
+        "board_id": "00112233445566778899aabbccddeeff",
+        "operation": "wifi.forget",
+        "challenge": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+        "epoch": 1,
+        "request_id": 2,
+        "certificate_sha256": "603ba56c36fc3ad48902f2e8a2769f7283d1fbcbaff056a2cae0190fbfcc1283",
+        "parameters": {"connection_uuid": "11111111-2222-3333-4444-555555555555", "ssid_hex": "43616665"}
+      }
+    },
+    {
+      "request": {
+        "version": 1,
+        "id": 2,
+        "operation": "tailscale.login",
+        "proof": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImNvb2xkZWNrLW93bmVyLXJlcXVlc3QrandzIn0.eyJ2ZXJzaW9uIjoxLCJib2FyZF9pZCI6IjAwMTEyMjMzNDQ1NTY2Nzc4ODk5YWFiYmNjZGRlZWZmIiwib3BlcmF0aW9uIjoidGFpbHNjYWxlLmxvZ2luIiwiY2hhbGxlbmdlIjoiQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3YyIsImVwb2NoIjoxLCJyZXF1ZXN0X2lkIjoyLCJjZXJ0aWZpY2F0ZV9zaGEyNTYiOiI2MDNiYTU2YzM2ZmMzYWQ0ODkwMmYyZThhMjc2OWY3MjgzZDFmYmNiYWZmMDU2YTJjYWUwMTkwZmJmY2MxMjgzIiwicGFyYW1ldGVycyI6e319.mNUQ4scwilfyioZamcqbSQRHPOOVs-EcgnjdoKT-0mRJFFsVtl8uQXLzlN0zUl-PaNG-9x7BPNa1gh7t4UaPjw"
+      },
+      "payload": {
+        "version": 1,
+        "board_id": "00112233445566778899aabbccddeeff",
+        "operation": "tailscale.login",
+        "challenge": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+        "epoch": 1,
+        "request_id": 2,
+        "certificate_sha256": "603ba56c36fc3ad48902f2e8a2769f7283d1fbcbaff056a2cae0190fbfcc1283",
+        "parameters": {}
+      }
+    },
+    {
+      "request": {
+        "version": 1,
+        "id": 2,
+        "operation": "tailscale.install",
+        "proof": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImNvb2xkZWNrLW93bmVyLXJlcXVlc3QrandzIn0.eyJ2ZXJzaW9uIjoxLCJib2FyZF9pZCI6IjAwMTEyMjMzNDQ1NTY2Nzc4ODk5YWFiYmNjZGRlZWZmIiwib3BlcmF0aW9uIjoidGFpbHNjYWxlLmluc3RhbGwiLCJjaGFsbGVuZ2UiOiJCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjIiwiZXBvY2giOjEsInJlcXVlc3RfaWQiOjIsImNlcnRpZmljYXRlX3NoYTI1NiI6IjYwM2JhNTZjMzZmYzNhZDQ4OTAyZjJlOGEyNzY5ZjcyODNkMWZiY2JhZmYwNTZhMmNhZTAxOTBmYmZjYzEyODMiLCJwYXJhbWV0ZXJzIjp7fX0.ZtOVohiEai1Cno0FSpzCC2v8dJ0Gx1xsA1t7K4q4RniFcUURIPI_d522USf7kTL4Z9M6Wf-EvejA91HtNEuadg"
+      },
+      "payload": {
+        "version": 1,
+        "board_id": "00112233445566778899aabbccddeeff",
+        "operation": "tailscale.install",
+        "challenge": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+        "epoch": 1,
+        "request_id": 2,
+        "certificate_sha256": "603ba56c36fc3ad48902f2e8a2769f7283d1fbcbaff056a2cae0190fbfcc1283",
+        "parameters": {}
+      }
+    },
+    {
+      "request": {
+        "version": 1,
+        "id": 2,
+        "operation": "terminal.open",
+        "proof": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImNvb2xkZWNrLW93bmVyLXJlcXVlc3QrandzIn0.eyJ2ZXJzaW9uIjoxLCJib2FyZF9pZCI6IjAwMTEyMjMzNDQ1NTY2Nzc4ODk5YWFiYmNjZGRlZWZmIiwib3BlcmF0aW9uIjoidGVybWluYWwub3BlbiIsImNoYWxsZW5nZSI6IkJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2MiLCJlcG9jaCI6MSwicmVxdWVzdF9pZCI6MiwiY2VydGlmaWNhdGVfc2hhMjU2IjoiNjAzYmE1NmMzNmZjM2FkNDg5MDJmMmU4YTI3NjlmNzI4M2QxZmJjYmFmZjA1NmEyY2FlMDE5MGZiZmNjMTI4MyIsInBhcmFtZXRlcnMiOnsiY29sdW1ucyI6ODAsInJvd3MiOjI0fX0.qIDl4U7PRaMpFbCVEVl2DWHssRqb1Ib2m_tYJ2HoF4U95IXdhurqJiGHIWD4kIw74iYzxUrSxd8S6wpVIluCzA"
+      },
+      "payload": {
+        "version": 1,
+        "board_id": "00112233445566778899aabbccddeeff",
+        "operation": "terminal.open",
+        "challenge": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+        "epoch": 1,
+        "request_id": 2,
+        "certificate_sha256": "603ba56c36fc3ad48902f2e8a2769f7283d1fbcbaff056a2cae0190fbfcc1283",
+        "parameters": {"columns": 80, "rows": 24}
+      }
+    }
+  ]
+}

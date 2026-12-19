@@ -1,0 +1,46 @@
+iPhone ownership slice — integration handoff
+
+Scope: ios/ only. No protocol, spec, daemon, deploy, board, simulator, or real credential mutations. The Xcode project was not changed: exact OpenSSL package 3.6.3000, framework linkage/embedding and inherited @executable_path/Frameworks runpaths remain untouched.
+
+VALIDATION STATE
+No builds, tests, lint, formatters, simulator automation, deployment, or physical acceptance were run, as required by the coordinator's concurrent-edit gate. Commands below are prepared for the coordinator, not claimed passing. Parent owns consolidated host verification, XcodeBuildMCP build/install, native UI inspection and board acceptance. Tool parsing caught a mechanical extension-move boundary error during editing; it was corrected immediately, with no spec/contract change required.
+
+EXACT NEW C API (ios/CoolDeck/CDTLS.h)
+int cd_certificate_validate(const uint8_t *cert, size_t cert_length, int board);
+  board=0 means owner/clientAuth; board=1 means board/serverAuth; other values reject.
+  Returns 1 valid, 0 invalid. Fully consumed certificate DER <=4096; self-issued subject/issuer plus explicit self-signature verification, P256, ECDSA-SHA256, CA=false, no pathLen, digitalSignature and no keyCertSign, exact one role EKU, current validity, duplicate/unsupported-critical extension rejection.
+int cd_identity_validate(const uint8_t *key, size_t key_length, const uint8_t *cert, size_t cert_length);
+  Returns 1 valid, 0 invalid. Fully consumed unencrypted PKCS8 <=4096, P256 private-key check, owner certificate validation, private/public key match.
+int cd_identity_generate(uint8_t *key, size_t *key_length, uint8_t *cert, size_t *cert_length);
+  Caller supplies capacities through length pointers and two writable buffers (4096 each recommended); success updates lengths. Returns 1 success, 0 failure; failure clears supplied private output. Generates P256 self-signed clientAuth certificate valid 2020-01-01 through 2120-01-01 UTC; validates generated identity before returning.
+int cd_identity_sign(const uint8_t *key, size_t key_length, const uint8_t *message, size_t message_length, uint8_t signature[64]);
+  Signs 1..4096 message bytes using SHA256/ECDSA; returns standard ES256 fixed 32-byte R || 32-byte S, not ASN.1 signature DER. Returns 1 success, 0 failure; failure clears signature output.
+CDTLS *cd_tls_create_owner(const uint8_t *key, size_t key_length, const uint8_t *cert, size_t cert_length, const uint8_t *pin, size_t pin_length);
+  Inputs are PKCS8 owner key, exact owner DER, exact board DER. Returns independently owned fresh TLS context or NULL. No PSK callback is installed; no ambient roots are loaded. Chain verification plus actual peer leaf DER equality, non-reuse, TLS1.3/AES128GCM, negotiated ephemeral group and no early data are required before application access. Free using cd_tls_free.
+Existing cd_tls_create(identity,len,key,len) remains bootstrap-only, now requires reused external-PSK handshake AND absent peer certificate. Existing feed/handshake/read/drain lifecycle is unchanged. cd_tls_write permits one application frame <=32768 bytes and reserves bounded BIO capacity for two TLS records.
+
+SWIFT / LIFECYCLE
+OwnerCredential stores privateKey, certificate, boardPin and epoch; derives local SHA256 certificate fingerprint; creates owner TLS and bounded ES256 compact JWS with exact seven payload fields. No request contains private bytes and no logger receives certificates, proofs, challenges or payloads.
+DeviceRegistry preserves service app.cooldeck.local-registry.v1, account devices, ThisDeviceOnly unlocked policy, and atomic single-item saves. Legacy version1 archives migrate through an atomic version2 write. Missing active/pending remains absent, explicit null or malformed present credentials fail closed. Active/pending key, certificate, pin, role and epoch validate on every reload. Pending is preferred; old active survives stage/promotion failures. Explicit retry preserves pending key/certificate/pin and can atomically advance its expected epoch, never silently regenerate/discard it.
+Parent integration hardening: stage now requires observed bootstrap status, exact next epoch/pin and a different proposed fingerprint. Already-current pending keys reconnect for owner verification instead of restaging; regression preserves the pending archive after lost-ack recovery retry.
+DeviceRegistry.stage completes persistence before BoardConnection invokes cd_tls_write. Keychain failure sends no ownership request. A matching acknowledgment is not promotion: the client waits for board close (bounded timeout fallback) then opens a new pending-owner mTLS session. Lost reply/disconnect leaves pending saved and exposes verification/recovery actions. Promotion requires selected owner mode, owned status, exact local certificate fingerprint, expected/current epoch and exact pinned board DER. Pin mismatches block both bootstrap and owner paths.
+AuthenticatedStatus.parse now REQUIRES mode: .bootstrap or .owner. Ownership extension and canonical challenge/pin encoding are decoded; authorization is bound to that local mode, and owner state cannot be unclaimed. The controller-object decoder remains intact.
+Native device detail distinguishes Bootstrap read-only vs Verified owner. It adds explicit Enroll owner / Recover ownership confirmations, explicit Use recovery QR after owner failure, and reachable Verify pending owner key. Copy warns recovery replaces owner and any QR holder, including former owner, can reclaim. Wi-Fi/terminal remain unavailable.
+
+HOST VERIFICATION COMMANDS (run from cooldeck/)
+Use a Python3.14 environment with cryptography and PSK support, and OpenSSL3.6.3 host libraries corresponding to package3.6.3000. Homebrew paths below are the conventional Apple Silicon location; parent should use its already-proven OpenSSL/Python environment if different.
+
+cc -std=c11 -Wall -Wextra -Werror -dynamiclib -I/opt/homebrew/opt/openssl@3/include ios/CoolDeck/CDTLS.c -L/opt/homebrew/opt/openssl@3/lib -lssl -lcrypto -o /tmp/libcdtls-owner.dylib
+python3.14 ios/Verification/tls_interop.py /tmp/libcdtls-owner.dylib --fixtures /tmp/cooldeck-owner-public
+PYTHONPATH=daemon python3.14 ios/Verification/tls_interop.py /tmp/libcdtls-owner.dylib --daemon-context
+swiftc ios/CoolDeck/AuthenticatedStatus.swift ios/CoolDeck/WiFiProtocol.swift ios/Verification/status.swift -o /tmp/cooldeck-owner-status
+/tmp/cooldeck-owner-status
+cc -std=c11 -Wall -Wextra -Werror -c -I/opt/homebrew/opt/openssl@3/include ios/CoolDeck/CDTLS.c -o /tmp/cdtls-owner.o
+swiftc -import-objc-header ios/CoolDeck/CDTLS.h ios/CoolDeck/AuthenticatedStatus.swift ios/CoolDeck/WiFiProtocol.swift ios/CoolDeck/EnrollmentQR.swift ios/CoolDeck/DeviceRegistry.swift ios/Verification/ownership.swift /tmp/cdtls-owner.o -L/opt/homebrew/opt/openssl@3/lib -lssl -lcrypto -framework Security -framework SwiftUI -framework CryptoKit -o /tmp/cooldeck-owner-lifecycle
+/tmp/cooldeck-owner-lifecycle /tmp/cooldeck-owner-public/board.der /tmp/cooldeck-owner-public/other-board.der protocol/ownership-fixtures.json
+
+Python harness reads coordinator-owned PUBLIC TEST vectors from protocol/ownership-fixtures.json. It covers bootstrap PSK coexistence with CERT_REQUIRED, owner mTLS with no usable PSK fallback, untrusted owner, wrong pin, same-key alternate board DER, malformed/trailing/oversized DER, mismatched keys, bad self-signature/curve/hash/role/CA/validity and ES256 R||S verified independently with cryptography. Generated owner identities also validate. Optional --fixtures writes public board certificates only.
+Swift lifecycle harness reads only these public fixtures and uses injected in-memory archive read/write closures: no Keychain reads. It covers v1 migration, failed stage, pending restart/preference, wrong mode/epoch/fingerprint/pin, failed promotion preserving active+pending, successful promotion, poisoned present owner data and independent CryptoKit JWS verification. Status harness covers controller objects in both modes and cross-mode rejection.
+
+REMAINING PARENT ACCEPTANCE
+Run consolidated commands and fix any compiler/runtime findings before release; this handoff is implementation, not passing verification. Exercise full production C bridge against daemon ownership enrollment/recovery/revocation and lost-ack paths using deploy/ownership_interop.py helpers. Build/install via XcodeBuildMCP, preserve signed OpenSSL dynamic framework in actual bundle, inspect explicit confirmations and pending retry on native device, then perform physical enrollment/owner reconnect acceptance. Destructive real recovery still requires explicit user confirmation.

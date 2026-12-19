@@ -1,0 +1,15 @@
+[Unit]
+Description=CoolDeck fixed Tailscale package-install socket
+
+[Socket]
+ListenStream=/run/cooldeck/tailscale-install.sock
+SocketUser=root
+SocketGroup=cooldeck
+SocketMode=0660
+DirectoryMode=0755
+Accept=yes
+MaxConnections=2
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

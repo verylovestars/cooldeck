@@ -1,0 +1,96 @@
+CoolDeck iteration C — design review package
+
+Status: DRAFT; coordinator and user approval pending. Do not treat this package as permission to begin UI implementation.
+
+Deliverables
+Editable source: design/cooldeck-iphone.pen
+37 iPhone flow/state frames plus one editable review board. Each frame has a PNG rendered by Pencil MCP in design/previews/; manifest below.
+
+Tool evidence
+Used installed @pen.dev/cli 0.3.3, active authenticated session, and pencil interactive MCP tools get_app_state, get_guidelines, execute, Copy/Insert/Update, Export, TakeScreenshot, and save. No hand-authored .pen, substitute design tool, app/protocol/OpenSpec edits, or board operations. A libvips HEIF/x265 warning did not prevent PNG export.
+
+Coverage
+Known/empty devices; QR camera and enrollment progress/failure; camera/Bluetooth permission states; detail and stale/checking capabilities; Wi-Fi network choice, credential entry, joining, failure, success, scan-empty and forget confirmation; Tailscale entry, progress, success, expired/rejected/interrupted enrollment; verified SSH route choice, connecting, active Ghostty-compatible viewport, host mismatch and disconnect; explicit BLE consent, active recovery and expired/disconnected session; USB reported port, waiting, observed link and failure; unsupported recovery; Dynamic Type device/form examples; keyboard-visible and enlarged terminal controls.
+
+Accessibility and native-control plan
+Semantic SF system typography and dynamic system colors in native implementation; Inter is an available Pencil rendering substitute, not a custom app font decision. Native navigation, List/Form, system buttons, secure text entry, camera and PhotosPicker. 44pt minimum app touch targets; 62pt top/34pt bottom are illustrative safe-area values, never hardcode them in app. System keyboard artwork is illustrative and must be replaced by the native keyboard.
+Body baseline 17pt, enlarged device/form example 31pt; labels wrap, row height grows, content scrolls. Form frame 35 is a 1200pt scroll-extent illustration, not a physical iPhone size. Keyboard avoidance resizes terminal viewport; accessory controls remain reachable. Screen 37 was visually corrected so all five accessory keys fit. System status text does not scale with app Dynamic Type.
+VoiceOver order: navigation, heading, state, rows, secure field, actions. Accessible labels/values and disabled-operation reasons; focus result heading, announce completion/error once, never speak secrets or flood speech with PTY output. Terminal has separately labeled output, input and accessory controls. No status is color-only. Runtime VoiceOver and actual Dynamic Type testing remain for the app slice.
+
+Trust and capability UX
+Illustrative data only; all capability availability, reasons, port names, reachability and success must come from authenticated board observations. Preserve last-known timestamps. No model-name or connector-count guesses. SSH host mismatch blocks every route including USB; no trust-anyway action. No automatic SSH-to-BLE downgrade. BLE requires explicit owner consent; disconnected/expired sessions do not silently resume. QR alone cannot administer an owned board. No real QR secrets, passwords, tokens or host fingerprints included.
+
+Review gates still open
+Coordinator/user must approve information architecture, native presentation, one-handed actions, contrast and accessibility behavior. Slice A vocabulary reconciliation is pending, with no wire fields assumed here. Confirm token acquisition workflow, authorized re-enrollment flow, target iPhone connector/USB compatibility and external-power guidance. Designs represent interaction intent, not actual network execution or board validation.
+
+Verification
+Pencil exported all 38 top-level frames as PNG. Direct visual inspection covered Devices, QR, Device Detail, SSH Terminal, both Dynamic Type examples, and review board; image inspection also covered Tailscale setup, route choice, host mismatch, BLE consent, USB setup, unsupported capability, keyboard-visible terminal and enlarged terminal controls. No build, tests, lint or formatters run, as requested. No runtime accessibility certification claimed.
+Apple HIG reference: https://developer.apple.com/design/human-interface-guidelines/accessibility
+
+Preview manifest
+01 Known devices | previews/U40ORP.png | Pencil node U40ORP
+02 Empty registry | previews/emaJ6.png | Pencil node emaJ6
+03 QR onboarding | previews/kct7f.png | Pencil node kct7f
+04 Secure enrollment loading | previews/t6ApJu.png | Pencil node t6ApJu
+05 Enrollment failure | previews/w1esUb.png | Pencil node w1esUb
+06 Device detail | previews/DIK8f.png | Pencil node DIK8f
+07 Capabilities loading | previews/thyl2.png | Pencil node thyl2
+08 Wi-Fi networks | previews/liEBT.png | Pencil node liEBT
+09 Wi-Fi credentials | previews/NjOcL.png | Pencil node NjOcL
+10 Wi-Fi joining | previews/V9rY2J.png | Pencil node V9rY2J
+11 Wi-Fi failure | previews/BOUnj.png | Pencil node BOUnj
+12 Tailscale setup | previews/uSphy.png | Pencil node uSphy
+13 Tailscale progress | previews/y3ZUh.png | Pencil node y3ZUh
+14 Tailscale result | previews/V31Ta.png | Pencil node V31Ta
+15 Tailscale failure | previews/xMdiM.png | Pencil node xMdiM
+16 SSH transport selection | previews/J0hz7X.png | Pencil node J0hz7X
+17 SSH session | previews/C62QKC.png | Pencil node C62QKC
+18 SSH connecting | previews/ORTHS.png | Pencil node ORTHS
+19 SSH host mismatch | previews/T4Udj.png | Pencil node T4Udj
+20 SSH disconnected | previews/RmALB.png | Pencil node RmALB
+21 Recovery choices | previews/a5f7XP.png | Pencil node a5f7XP
+22 BLE owner consent | previews/fpgkb.png | Pencil node fpgkb
+23 BLE session | previews/z6mWQ.png | Pencil node z6mWQ
+24 BLE expired | previews/u63tvO.png | Pencil node u63tvO
+25 USB setup | previews/MRIyw.png | Pencil node MRIyw
+26 USB linked | previews/iUGoM.png | Pencil node iUGoM
+27 USB unavailable | previews/J5mYK0.png | Pencil node J5mYK0
+28 Unsupported capability | previews/gCqch.png | Pencil node gCqch
+29 Camera permission denied | previews/c3Kzst.png | Pencil node c3Kzst
+30 Bluetooth unavailable | previews/IaNMB.png | Pencil node IaNMB
+31 Wi-Fi confirmed | previews/XrIPP.png | Pencil node XrIPP
+32 Scan empty or failed | previews/ZGlGd.png | Pencil node ZGlGd
+33 Forget network confirmation | previews/zaevW.png | Pencil node zaevW
+34 Dynamic Type devices | previews/uks88.png | Pencil node uks88
+35 Dynamic Type credentials scroll extent | previews/OmkpW.png | Pencil node OmkpW
+00 REVIEW REQUIRED / UX and accessibility contract | previews/upD7Z.png | Pencil node upD7Z
+36 SSH terminal / system keyboard visible | previews/ud5kD.png | Pencil node ud5kD
+37 Terminal / accessibility controls | previews/lAyW7.png | Pencil node lAyW7
+
+Browser-approval revision — 2026-09-06
+User selected browser approval; no auth-key entry. Tailscale copy in the editable Pencil source reflects that decision. Static exported PNGs 12–15 predate this revision and must not be treated as the current enrollment flow.
+Current native TailscaleManagementView uses the existing native Form/navigation pattern: frozen owner confirmation, request progress, explicit login.tailscale.com action, retained unknown outcome and fresh owner refresh. Simulator screenshots and semantic interaction verified normal layout, confirmation/link/connected transitions and reachable actions at maximum accessibility text size. This is runtime evidence, not a refreshed Pencil export or full VoiceOver certification.
+
+Tailscale installation extension — 2026-09-07
+The approved browser-approval information architecture now begins with an authenticated board-installation state when status reports package_absent. Native implementation keeps the same Set up Tailscale Form/navigation, system typography/colors and explicit owner-confirmation pattern. It shows textual Not installed, the official-package-source/package-network disclosure, an Install Tailscale action, and a native alert whose two visible actions are Install from official source and Cancel. The alert discloses system package/repository changes, network access, post-install service observation, and that installation neither signs in nor uses an auth key.
+Installation progress is not success. Only the signed owner response containing an observed installed package plus live Tailscale LocalAPI advances the existing browser-approval path. Unsupported OS/package manager, conflicting source files, offline/download failure, package failure, timeout and unknown outcome remain distinct text states; unknown requires fresh owner status and no automatic retry. Existing installed/configured nodes return observed unchanged and never reinstall or log out.
+Simulator verification used the isolated production TailscaleManagement view/model fixture, not a product demo mode or backend. The normal package-absent layout visibly retained Not installed, Install Tailscale, disabled browser approval, Refresh owner status, official-source/package-network/no-auth-key disclosures and native scrolling. The automatically presented install alert visibly retained its full disclosure plus both Install from official source and Cancel without clipping. Model harness verified observed installed, offline/download failure and interrupted/unknown transitions. Orca macOS accessibility reads of Simulator remained blocked despite granted permissions, so no VoiceOver certification is claimed; screenshots supplied visual evidence only. The editable Pencil source and legacy Tailscale PNGs were not rewritten by hand; this addendum plus runtime fixture is the reviewed installation-state delta until a future Pencil export refresh.
+
+USB Ethernet recovery source alignment — 2026-09-07
+The native recovery flow now implements the approved USB setup/linked/unavailable intent without claiming current-board availability. It shows only authenticated board-reported UDC identities, explicit ConfigFS/runtime unavailability, a compatible-adapter and sufficient-separate-power warning, and a native setup alert with Set up reported port plus Cancel. The alert states deterministic recovery Ethernet and preserves owner authentication and the saved SSH host-key pin.
+Waiting does not mean linked. The native model requires board observations of link, exact board address 192.168.77.1 and host lease/address 192.168.77.2 before showing USB ready. The linked state displays both addresses and states that no terminal opens automatically. Opening SSH remains a separate action using an explicitly selected saved profile; only the route host changes, while account, authentication, port and pinned fingerprint remain identical.
+Simulator fixtures visually covered the current-board-equivalent ConfigFS-unavailable state, the available setup consent, and the linked/address state. The unavailable screen retained the reported controller and external-power guidance; setup remained disabled. The settled setup alert showed its full trust/power disclosure and both actions without clipping. The linked screen showed both deterministic addresses, controller identity, explicit saved/pinned SSH requirement and no automatic terminal. No runtime VoiceOver or physical USB compatibility claim is made. The editable Pencil frames already cover USB setup, linked and unavailable states; they were not hand-edited.
+
+Terminal transport and accessibility source alignment — 2026-09-07
+Verified SSH route selection now names every saved endpoint/account and pinned-host requirement, while recovery remains a separate explicit action. Host-key mismatch is a blocking error before authentication: the native detail shows the route, account, saved fingerprint, no Trust Anyway action, separately trusted replacement guidance, and Choose explicit recovery. The recovery choice lists SSH blocked, BLE owner authorization, and USB only after observed link; nothing switches automatically.
+SSH and BLE terminal chrome now identify transport textually. Both use the same horizontally scrollable native accessory actions: labelled terminal Input focus, Enter, Interrupt foreground command/Control-C, Escape, Tab, and four arrows. Output is a separately labelled non-chatty accessibility element whose value says continuous PTY output is not announced automatically. Protected paste keeps an explicit Paste/Cancel alert; SSH paste copy binds the displayed verified route, while BLE copy discloses administrator privilege.
+At accessibility-extra-extra-extra-large, the isolated native fixture kept the host-mismatch form scrollable: idb accessibility traversal reached route/account/fingerprint, the no-Trust-Anyway explanation and Choose explicit recovery; activating it exposed the distinct SSH/BLE/USB recovery statuses and no-automatic-switch text. The active BLE/Ghostty fixture exposed transport/output/input and every accessory control as separate labelled accessibility elements with hints. The first visible row retained Input, Enter and Ctrl-C; a horizontal swipe brought Escape, Tab and all arrows into view. This is Simulator accessibility-tree and visual evidence, not a physical VoiceOver session or physical SSH terminal acceptance.
+
+User-directed device list/detail redesign — 2026-09-07
+Pencil-first gate completed before Swift edits through authenticated `pen interactive` against `design/cooldeck-iphone.pen`. Revised frame `U40ORP` is now `01 APPROVED Known devices`: deleted bottom safe-area Add CTA node `y8Ohj`, retained Edit plus toolbar Add, and added explicit Open device affordances to truthful cached-state cards. Revised `emaJ6` is `02 APPROVED Empty devices`: deleted bottom CTA node `YLOLM`, removed the false Back treatment, added toolbar Add and one contextual Scan QR code action inside the empty-state card. Revised `DIK8f` is `06 APPROVED Device detail`: deleted bottom CTA node `g88Z1Z`, uses native Devices back, and adds grouped Manage connectivity, Open terminal, Recovery options, Device connection settings, and isolated destructive Forget device rows without removing any feature.
+Pencil metadata on all three frames records `approval=approved-user-2026-09-07` and revised VoiceOver order. Pencil `TakeScreenshot` covered all three frames; PNG exports were captured at `/tmp/cooldeck-pencil-redesign/U40ORP.png`, `emaJ6.png`, and `DIK8f.png`. Visual inspection confirmed toolbar-only Add on populated devices, toolbar plus one contextual Scan action on empty devices, no bottom Add/Connection settings CTA, readable cached cards, logical grouped detail actions, standard back, complete feature representation, and no visible clipping/overflow in the approved portrait frames.
+Production Swift implements only that final structure: populated list cards retain cached reachability/capability text plus Open device; empty state has one contextual Scan action; Add is a toolbar plus; detail is an inset grouped List with summary/action sections and Local record. Device controls is a pushed navigation destination with standard back, not a bottom CTA or separate management sheet. Existing connection, owner recovery, logs, Wi-Fi, Tailscale, SSH, recovery, USB, identity and forget actions remain reachable.
+
+Pencil approval metadata correction — 2026-09-07
+Verification found that the desktop Pencil session had saved revised frame names/content but retained raw `approval: pending`. Pencil `Update` does not accept custom metadata properties; the desktop app also held a stale in-memory document. The three raw metadata records were corrected, then the exact file was reopened with headless `pen interactive --in ... --out ...`, inspected through Pencil `Get`, and saved by Pencil.
+Post-save Pencil and raw-file evidence now agree exactly: `U40ORP` approval is `approved-user-2026-09-07` with VoiceOver order `Navigation, heading, cached status, device rows, toolbar actions`; `emaJ6` approval is `approved-user-2026-09-07` with `Navigation, heading, empty state, toolbar action`; `DIK8f` approval is `approved-user-2026-09-07` with `Back, heading, cached status, grouped summaries and actions`. Raw lines are `cooldeck-iphone.pen:9-16`, `:259-266`, and `:1280-1287`.

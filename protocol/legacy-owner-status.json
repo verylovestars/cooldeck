@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": 1,
+  "ok": true,
+  "board_id": "00112233445566778899aabbccddeeff",
+  "authorization": "owner",
+  "ownership": {
+    "state": "owned",
+    "epoch": 1,
+    "challenge": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+    "board_certificate": "c3ludGhldGljLWxlZ2FjeS1ib2FyZC1jZXJ0aWZpY2F0ZQ",
+    "owner_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "capabilities": {
+    "version": 1,
+    "capabilities": {
+      "ble_peripheral": {"status": "available", "reason": null},
+      "network_manager": {"status": "available", "reason": null},
+      "tailscale": {"status": "available", "reason": null},
+      "openssh": {"status": "available", "reason": null},
+      "usb_recovery": {"status": "available", "reason": null}
+    },
+    "controllers": []
+  },
+  "wifi": {"devices": []},
+  "tailscale": {"state": "connected"}
+}

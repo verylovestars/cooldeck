@@ -1,0 +1,98 @@
+{
+  "status": "v1 deterministic language-neutral data and PTY vectors; signed operations are in owner-request-fixtures.json",
+  "qr": {
+    "valid": "{\"version\":1,\"board_id\":\"00112233445566778899aabbccddeeff\",\"bootstrap_secret\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8\"}",
+    "secret_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "invalid": [
+      "{}",
+      "{\"version\":1,\"version\":1}",
+      "{\"version\":true,\"board_id\":\"00112233445566778899aabbccddeeff\",\"bootstrap_secret\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8\"}",
+      "{\"version\":1,\"board_id\":\"00112233445566778899aabbccddeeff\",\"bo\\u0061rd_id\":\"00112233445566778899aabbccddeeff\",\"bootstrap_secret\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8\"}",
+      "{\"version\":1,\"board_id\":\"00112233445566778899aabbccddeeff\",\"bootstrap_secret\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8\",\"unknown\":1}"
+    ]
+  },
+  "capabilities": {
+    "unknown": {
+      "version": 1,
+      "capabilities": {
+        "ble_peripheral": {
+          "status": "unknown",
+          "reason": "not_probed"
+        },
+        "network_manager": {
+          "status": "unknown",
+          "reason": "not_probed"
+        },
+        "tailscale": {
+          "status": "unknown",
+          "reason": "not_probed"
+        },
+        "openssh": {
+          "status": "unknown",
+          "reason": "not_probed"
+        },
+        "usb_recovery": {
+          "status": "unknown",
+          "reason": "not_probed"
+        }
+      },
+      "controllers": []
+    },
+    "host_only": {
+      "version": 1,
+      "capabilities": {
+        "ble_peripheral": {
+          "status": "unknown",
+          "reason": "not_probed"
+        },
+        "network_manager": {
+          "status": "unknown",
+          "reason": "not_probed"
+        },
+        "tailscale": {
+          "status": "unknown",
+          "reason": "not_probed"
+        },
+        "openssh": {
+          "status": "unknown",
+          "reason": "not_probed"
+        },
+        "usb_recovery": {
+          "status": "unavailable",
+          "reason": "no_device_controller"
+        }
+      },
+      "controllers": []
+    }
+  },
+  "pty": [
+    {
+      "kind": "output",
+      "stream": 1,
+      "sequence": 0,
+      "payload_hex": "6869",
+      "wire_hex": "0102000000010000000000026869"
+    },
+    {
+      "kind": "resize",
+      "stream": 1,
+      "sequence": 1,
+      "payload_hex": "00500018",
+      "wire_hex": "01040000000100000001000400500018"
+    },
+    {
+      "kind": "credit",
+      "stream": 1,
+      "sequence": 2,
+      "payload_hex": "00000400",
+      "wire_hex": "01030000000100000002000400000400"
+    },
+    {
+      "kind": "close",
+      "stream": 1,
+      "sequence": 3,
+      "payload_hex": "00",
+      "wire_hex": "01050000000100000003000100"
+    }
+  ]
+}

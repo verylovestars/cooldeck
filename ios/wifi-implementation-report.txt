@@ -1,0 +1,65 @@
+iPhone signed Wi-Fi implementation handoff
+
+STATE
+Sources stable; NO builds, tests, lint, formatting, Xcode/simulator/device operations, SSH, real-key access, network changes, git, or nested workers ran. All commands below are prepared for the parent and are NOT claimed passing. Parent owns consolidated compilation, execution, physical confirmation and release gate.
+
+IMPLEMENTED
+- WiFiProtocol.swift: bounded strict scan/join reply schemas; duplicate keys and lexical noninteger numbers rejected before Foundation coercion; exact local owner mode, board, id and operation; safe-code allowlist; observed interface/SSID/state100/UUID/IP required for connected; canonical raw SSID hex and safe display; SAE-before-PSK/open classification; printable-ASCII PSK and UTF8 SAE constraints.
+- DeviceRegistry.swift: existing enrollment signing now shares the same bounded ES256 helper with current-owner Wi-Fi requests; no private bytes in requests; signed-only parameters; Wi-Fi uses current epoch and selected connection owner, not pending registry lookup or epoch+1.
+- BoardConnection.swift: shared UInt32 request ceiling, mutually exclusive status/ownership/Wi-Fi pending operations, 110s client deadline with monotonic upper bound, 16KiB Wi-Fi response frame, strict late/unsolicited response rejection, no retry, safe backend errors preserve owner credentials, unknown outcome retained by WiFiManagement through disconnect/background and owner reconnect until fresh status.
+- WiFiManagement.swift: reusable native Form and presentation state; explicit scan, exact network selection, SecureField, frozen interface/SSID/security/session confirmation, current network/address, safe outcomes and actionable unavailability; secrets released at submission/cancel/dismiss/background/disconnect, with no secure-erasure claim.
+- CoolDeckApp.swift: verified-owner Manage Wi-Fi sheet, shared busy gating, honest bootstrap/unavailable explanation; presenting this sheet does not trigger detail disconnect; background still disconnects and preserves unknown outcome.
+- Production project registers the two new Swift files only; pinned OpenSSL package/linkage/embedding/runpaths unchanged.
+- Verification/WiFiFixture.xcodeproj: independently buildable native fixture app links only actual shared Wi-Fi view/model/protocol/status sources plus Verification/WiFiFixtureApp.swift; NO BLE, registry, C bridge, credentials or production demo flag. Fixture controls choose connected/failed/unknown/lost/empty/permission scenarios and explicit simulated disconnect/owner reconnect. Responses pass through the actual strict parser.
+
+WIRE INTEGRATION
+Join observations accept exactly existing network.status shape:
+{devices:[{interface,state,state_reason,managed,ssid_hex,connection_uuid,addresses:[{address,prefix}]}]}
+state_reason is null or a pair of UInt32 integers; SSID/UUID are nullable; interfaces unique; UUID and IP syntax validated; unavailable join observation is exactly {state:unavailable,reason:observation_unavailable}.
+Legacy status fixtures containing only interface/state continue decoding; optional added fields validate whenever present. Wi-Fi response parsing requires all seven device keys. Scan BSSID is lowercase canonical six-octet hex, strongest-first, unique BSSID+SSID rows, max64 entries, exact bool truncated.
+Unknown warning is memory state of the existing per-device detail connection and survives its disconnect/reconnect/background cycle; this does not persist SSID/password/proof to storage or claim crash/relaunch persistence.
+
+HOST COMMANDS (from cooldeck/; use parent already-proven host OpenSSL environment if different)
+cc -std=c11 -Wall -Wextra -Werror -c -I/opt/homebrew/opt/openssl@3/include ios/CoolDeck/CDTLS.c -o /tmp/cdtls-wifi.o
+swiftc -import-objc-header ios/CoolDeck/CDTLS.h ios/CoolDeck/AuthenticatedStatus.swift ios/CoolDeck/WiFiProtocol.swift ios/CoolDeck/WiFiManagement.swift ios/CoolDeck/EnrollmentQR.swift ios/CoolDeck/DeviceRegistry.swift ios/Verification/wifi.swift /tmp/cdtls-wifi.o -L/opt/homebrew/opt/openssl@3/lib -lssl -lcrypto -framework Security -framework SwiftUI -framework CryptoKit -o /tmp/cooldeck-wifi-regression
+/tmp/cooldeck-wifi-regression protocol/ownership-fixtures.json protocol/wifi-fixtures.json
+
+Existing host status command now includes its new WiFiObservation source:
+swiftc ios/CoolDeck/AuthenticatedStatus.swift ios/CoolDeck/WiFiProtocol.swift ios/Verification/status.swift -o /tmp/cooldeck-owner-status
+/tmp/cooldeck-owner-status
+
+Existing ownership lifecycle command now includes WiFiProtocol.swift (public certificate fixture setup remains in ownership-implementation-report.txt):
+swiftc -import-objc-header ios/CoolDeck/CDTLS.h ios/CoolDeck/AuthenticatedStatus.swift ios/CoolDeck/WiFiProtocol.swift ios/CoolDeck/EnrollmentQR.swift ios/CoolDeck/DeviceRegistry.swift ios/Verification/ownership.swift /tmp/cdtls-wifi.o -L/opt/homebrew/opt/openssl@3/lib -lssl -lcrypto -framework Security -framework SwiftUI -framework CryptoKit -o /tmp/cooldeck-owner-lifecycle
+/tmp/cooldeck-owner-lifecycle /tmp/cooldeck-owner-public/board.der /tmp/cooldeck-owner-public/other-board.der protocol/ownership-fixtures.json
+
+NATIVE FIXTURE COMMANDS (parent only; no provisioning or network operations)
+xcodebuild -project ios/Verification/WiFiFixture.xcodeproj -target WiFiFixture -configuration Debug -sdk iphonesimulator SYMROOT=/tmp/cooldeck-wifi-fixture build
+xcrun simctl install booted /tmp/cooldeck-wifi-fixture/Debug-iphonesimulator/WiFiFixture.app
+xcrun simctl launch booted app.cooldeck.verification.wifi
+
+Exercise actual view: select fixture result connected; Scan nearby networks; choose Cafe; enter 8+ printable characters; Join network; Cancel and observe no joining; reenter password; Join network; Confirm Join; observe board-running progress, address assignment and then Joined/address. Repeat failed, unknown and lost; unknown prevents Join until a fresh idle owner observation or explicit Refresh; lost retains warning until Fixture owner reconnect. The reconnect scenario returns a failed Join, then supplies address-assignment and saved-profile-connected events through the production parser/model without manual Refresh or reopening. Empty and permission exercise distinct scan outcomes. Unsupported enterprise row stays disabled; Guest omits password; Cyrillic WPA3 row preserves hex bytes. During joining, Fixture disconnect invalidates pending response and retains unknown warning. Check Dynamic Type, keyboard, VoiceOver, secure entry, confirmation text and result readability. Accessibility IDs: wifi.scan, wifi.password, wifi.join, wifi.confirm, wifi.result, wifi.live.
+
+PRODUCTION VERIFICATION (parent only)
+xcodebuild -project ios/CoolDeck.xcodeproj -scheme CoolDeck -configuration Debug -sdk iphonesimulator -derivedDataPath /tmp/cooldeck-wifi-production build
+Use existing parent XcodeBuildMCP workflow if required instead; verify actual sheet lifecycle over owner BLE, fresh status, signed scan, and unchanged ownership behavior. A real join MUST wait for explicit user on-device confirmation; no fixture signature or test owner is authorization for the real board.
+Preserve simulator signing: CODE_SIGNING_ALLOWED=NO previously removed the production Keychain entitlements. Parent verification uses XcodeBuildMCP with normal signing and the pinned OpenSSL package cache.
+
+COVERAGE ADDED
+Public deterministic JWS verification and generated request CryptoKit verification, UInt32 ceiling, signed parameter preservation, tamper rejection, byte-distinct Unicode SSIDs and unsafe display, protected/unsupported flags, PSK/SAE/open password boundaries, malicious response mode/board/op/id/schema/bool/integer/size/error fields, matched success evidence, invalid IP/SSID/interface/state/UUID, scan range/bool/schema bounds, busy transitions, cancelled/selection-invalidated/session-invalidated confirmation, late reply after disconnect, lost join and unknown deadline outcomes, bootstrap status unable to clear unknown warning, fresh owner status clearing it.
+
+SWIFT-TO-DAEMON INTEROP EXPORT (parent requested)
+The optional third harness argument writes public production-Swift-generated scan/join JWS requests, request id2 and fixture challenge, in the shared cases/request/payload shape:
+/tmp/cooldeck-wifi-regression protocol/ownership-fixtures.json protocol/wifi-fixtures.json /tmp/swift-wifi-requests.json
+PYTHONPATH=daemon python3.14 deploy/wifi_interop.py --requests /tmp/swift-wifi-requests.json
+The same harness separately signs/verifies the UInt32 maximum without exporting that boundary request as the normal daemon sequence.
+
+SAVED-PROFILE CONTINUATION
+The later consolidated implementation adds signed wifi.saved and wifi.forget through WiFiAction, replacing the scan-versus-join-only pending representation. Native Load saved networks, exact UUID/SSID destructive confirmation, strict absence-evidence parsing and unknown/reconnect/reload gating are exercised in Verification/wifi.swift and the isolated native fixture. Fixture deletion changes only its public in-memory profile set. The optional Swift request export now contains all four operation cases. Consolidated runtime evidence and physical installation limitations are recorded in the active OpenSpec tasks.md, not the historical worker handoff above.
+
+B2 LIVE OBSERVATION CONTINUATION
+BoardConnection forwards nested Wi-Fi changes; the modal independently observes its transport state. Owner-only wifi.update events replace the conditional one-minute polling window. Shared LF framing accepts split/coalesced frames with per-frame bounds. Events bind board, challenge, epoch, strict sequence and current pending context; completion remains terminal-reply-only. ObservationRegression in Verification/observation.swift renders the real parent model on macOS without BLE or registry access: the existing screen must match a recreated screen after its nested observation changes. It failed before forwarding and passed afterward. The isolated iOS fixture emits public events through the production parser/model and preserves failed-Join history during later saved-network reconnection.
+
+Rendered B2 host check requires a logged-in macOS graphical session. After compiling /tmp/cdtls-wifi.o with the host command above:
+swiftc -import-objc-header ios/CoolDeck/CDTLS.h ios/CoolDeck/AuthenticatedStatus.swift ios/CoolDeck/WiFiProtocol.swift ios/CoolDeck/WiFiManagement.swift ios/CoolDeck/EnrollmentQR.swift ios/CoolDeck/DeviceRegistry.swift ios/CoolDeck/BoardConnection.swift ios/Verification/observation.swift /tmp/cdtls-wifi.o -L/opt/homebrew/opt/openssl@3/lib -lssl -lcrypto -framework Security -framework SwiftUI -framework CryptoKit -framework CoreBluetooth -framework AppKit -o /tmp/cooldeck-observation
+/tmp/cooldeck-observation
+The verified run used the pinned macOS OpenSSL framework from the production package cache instead of the Homebrew link paths; both forms use the same C bridge and Swift source set.

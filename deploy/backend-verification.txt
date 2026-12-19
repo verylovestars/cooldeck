@@ -1,0 +1,99 @@
+Historical local-backend report. Current BLE ownership and authenticated read-only
+status are documented in deploy/ble-verification.txt; BLE does not expose the local
+network mutation commands described in this historical report.
+
+CoolDeck local Linux backend iteration
+
+Scope and security boundary
+- daemon/cooldeckd is a local administrator CLI and importable backend package.
+- This report predates the BLE ownership transport. Current ownership enrollment,
+  recovery and read-only status do not expose these local administrator methods.
+- Do not attach network/terminal methods to the current status/ownership dispatcher:
+  reviewed per-request owner signatures and management lifecycle remain required.
+- NetworkManager stores successful Wi-Fi profiles/passwords through its own protected settings.
+  Password comes from non-echoing local TTY only; never argv, shell, environment or application log.
+  Python string erasure is not guaranteed. No Tailscale auth key is accepted or retained.
+- Local commands use existing OS access control. Mutating CLI commands additionally require
+  root and an exact confirmation word. No Polkit grants or systemd daemon are installed.
+
+Dependency setup (operator action; NOT executed on board)
+  python3 -m venv /opt/cooldeck/venv
+  /opt/cooldeck/venv/bin/pip install /path/to/cooldeck/daemon
+Requires Python >=3.11 and pinned dbus-next==0.2.3; OS system D-Bus/NetworkManager/BlueZ
+remain independently discovered. Current board lacks Python dbus_next, so full D-Bus
+backend runtime verification requires this explicit dependency installation first.
+
+Read-only commands from cooldeck/daemon
+  python3 -m cooldeckd capabilities
+  python3 -m cooldeckd wifi-status
+  python3 -m cooldeckd tailscale-status
+  python3 -m cooldeckd tailscale-install-plan
+SSID representation is hex of original bytes; no lossy UTF-8 decoding. Wi-Fi status exposes
+NetworkManager state numbers, reason tuple, active profile UUID and observed IPv4/IPv6 addresses.
+Capability JSON matches protocol v1. Available means observed prerequisite, not authorization,
+physical reachability, installed USB Ethernet recovery, or successful end-to-end enrollment.
+OpenSSH probe checks a real OpenSSH banner on localhost port 22, including socket activation;
+custom binds/ports remain unknown rather than falsely absent. USB lists only sysfs UDCs and
+requires mounted ConfigFS gadget support plus an unoccupied controller; it does not mount/load.
+
+Controlled operations (DO NOT run against current board without explicit permission)
+  sudo /opt/cooldeck/venv/bin/cooldeckd wifi-scan --interface wlan0 --confirm wifi-scan
+  sudo /opt/cooldeck/venv/bin/cooldeckd wifi-join --interface wlan0 --ssid-hex 6578616d706c65 --security wpa-psk --confirm wifi-join
+  sudo /opt/cooldeck/venv/bin/cooldeckd wifi-forget --uuid <saved-profile-uuid> --confirm wifi-forget
+  sudo /opt/cooldeck/venv/bin/cooldeckd tailscale-install --confirm install-tailscale
+Wi-Fi join supports open, WPA-PSK and SAE personal networks only; enterprise/WEP are rejected.
+Join creates a new NetworkManager profile (does not silently overwrite existing credentials).
+On activation failure or timeout, observed state is returned, not invented success; NM may keep
+that profile and may finish activation after timeout. Explicit forget is available using UUID.
+Scan waits for LastScan advancement; stale cached APs are not labelled fresh.
+Forget deactivates matching active profile and deletes saved settings, then observes both.
+These actions can disconnect the operator's SSH session; local recovery access is required.
+Tailscale installation adds official signed-by-scoped apt key/repository, performs apt update and
+installs tailscale. Existing differing repository files cause conflict, not silent overwrite.
+Failure may leave repository/package changes in place; observed status is returned after apt
+failure/timeout. Package installation is separate from daemon readiness and enrollment.
+Supported explicit distributions: Debian bullseye/bookworm/trixie/forky/sid; Ubuntu
+focal/jammy/noble/questing/resolute. Armbian uses observed Debian/Ubuntu base; unknown bases
+or codenames fail unsupported_os. No downloaded shell script is executed.
+
+Verification coordinator must run after concurrent edits finish
+  cd cooldeck/daemon
+  PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_*.py' -v
+Boundary coverage: accepted-but-failed activation; byte-exact hostile/non-UTF8 SSID; invalid
+credential/SSID zero effects; scan freshness timeout; reject forgetting wired profile;
+observed forget; host-only USB; legacy-gadget occupancy; ConfigFS absent; signed-out versus
+connected/offline; package absent versus daemon stopped; unsupported/injected OS metadata;
+current Armbian base; install confirmation before subprocess/download effects.
+No tests/build/lint/format were run by worker during concurrency.
+
+Repeat the no-install board probe from cooldeck:
+  python3 deploy/board_readonly_smoke.py root@<board-address>
+This exact command was executed successfully; remote Python imports source in memory with -B.
+
+Executed read-only smoke evidence
+1. macOS: python3 -m cooldeckd capabilities -> all five unavailable/not_supported, no controllers.
+2. macOS: python3 -m cooldeckd tailscale-status -> unsupported_os, package unknown, localapi false.
+3. Current board: in-memory source execution over SSH python3 -B -, no remote file copy/install:
+   Tailscale status -> connected, localapi true, package installed, BackendState Running,
+   online true, addresses 100.64.0.10 and fd7a:115c:a1e0::10.
+   Installation plan -> Ubuntu resolute official stable repository, enrollment security_blocked.
+   USB -> controller ff400000.usb discovered, unavailable/not_supported (ConfigFS gadget absent).
+   OpenSSH -> available from actual OpenSSH banner, despite inactive ssh.service.
+4. Read-only service inspection: NetworkManager, BlueZ, tailscaled active; ssh.socket active
+   listening on IPv4/IPv6 port 22. Python 3.14.4; Ubuntu 26.04 / Armbian 26.8.3.
+5. No Wi-Fi scans/joins/forget, Tailscale installation/enrollment, system changes or secret copies.
+
+Sources consulted
+https://networkmanager.dev/docs/api/latest/gdbus-org.freedesktop.NetworkManager.html
+https://networkmanager.dev/docs/api/latest/gdbus-org.freedesktop.NetworkManager.Device.Wireless.html
+https://github.com/altdesktop/python-dbus-next
+https://raw.githubusercontent.com/tailscale/tailscale/main/ipn/localapi/localapi.go
+https://pkgs.tailscale.com/stable/
+https://tailscale.com/install.sh (distribution mapping reference only; never executed)
+
+Remaining acceptance
+- Coordinator runs boundary tests and installed dbus-next D-Bus status/capability smoke.
+- Explicit authorization and safe local recovery access before any current-board Wi-Fi mutation.
+- Disposable supported Linux host needed for real Tailscale installation/failure-path exercise.
+- Approved security/session/owner contract required before remote management or enrollment.
+- iPhone BLE/SSH/USB end-to-end acceptance is outside this local backend iteration.

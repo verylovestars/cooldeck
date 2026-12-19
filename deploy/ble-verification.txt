@@ -1,0 +1,106 @@
+CoolDeck BLE ownership and authenticated read-only status
+
+Current contract
+- protocol/ownership-profile.json is the approved wire/security profile.
+- Python >=3.14, dbus-next==0.2.3 and cryptography==50.0.1 are required.
+- Existing reliable raw TLS1.3 BLE stream, service/RX/TX UUIDs, X25519,
+  TLS_AES_128_GCM_SHA256, 65536-byte BIO/handshake and 32768-byte application
+  bounds are preserved. RX uses write-with-response; TX uses one outstanding
+  indication and BlueZ Confirm; single peer, 30s handshake, 120s idle, 10s Confirm.
+- Fresh CERT_REQUIRED server context offers external QR PSK OR owner mTLS.
+  Successful Finished + reuse/no leaf identifies bootstrap; nonreuse + exact
+  verified current owner leaf and authoritative epoch identifies owner.
+  Callback invocation is not authority. Owner clients send no PSK and check exact
+  board DER, not merely a chain issued by a trusted key. No TLS1.2 or plaintext.
+- QR status is bootstrap-read-only; owner status is owner. Both return ownership
+  state/epoch, session challenge, board certificate and current owner fingerprint.
+  Signed owner Wi-Fi scan/join extends this contract via wifi-profile.json.
+  No terminal, installation, Tailscale mutation or other management dispatch.
+- Bootstrap alone can request owner.enroll or owner.recover. Both need a bounded
+  ES256 compact JWS by the proposed owner key bound to board, action, challenge,
+  status epoch, request ID and exact proposed certificate SHA256. Duplicate keys,
+  malformed/cross-session proofs, booleans masquerading as integers, stale epochs,
+  competing claims, same-certificate replacement and epoch wrap are rejected.
+- Certificates are exact, fully consumed P256 ECDSA/SHA256 DER, CA=false,
+  digitalSignature, role-specific EKU and validity 2020-01-01..2120-01-01 UTC.
+  Certificate self-signatures and PKCS8 key matches are verified explicitly.
+  Offline clocks must still lie inside the validity interval.
+
+Persistent state and service boundary
+- Existing identity/bootstrap.json is unchanged and is never read into a log.
+- Explicit prepare-state creates a private 0700 state directory with 0600
+  board.json (board certificate/key and immutable board ID), ownership.json
+  (epoch and exact owner DER), and permanent ownership.lock. The lock is published
+  last; incomplete/existing state cannot be silently prepared again or repaired.
+- Startup requires complete valid state and never generates identities.
+- O_NOFOLLOW, regular-file/current-UID/exact-mode/single-link checks apply to state.
+  Stable never-renamed flock protects authoritative reads and expected-epoch
+  updates; unique exclusive temp write + file fsync + replace + directory fsync
+  commits ownership. Errors poison the shared store and stop the BLE service.
+  A restarted service reloads and validates disk; it never silently unclaims.
+- After commit, no additional requests are accepted. Success is queued, and the
+  session closes only when both outgoing BIO is empty and last indication Confirm
+  has arrived. Lost reply or timeout cannot undo the disk commit.
+- systemd retains the unprivileged cooldeck user, no capabilities and strict
+  filesystem protections; only /var/lib/cooldeck/state is newly writable.
+- bluez-headless.conf, QR, network state and the battery-plugin fix are unchanged.
+- Certificates, proofs, challenges, payloads and private credentials are not logged.
+
+Integration verification (NOT EXECUTED by this concurrent worker)
+Run from cooldeck, after the coordinator ends concurrent editing, using its Python
+3.14 environment with the pinned daemon dependencies already installed:
+  OPENSSL_CONF="$PWD/deploy/openssl-psk.cnf" PYTHONPATH="$PWD/daemon" python3.14 -B -m unittest discover -s daemon/tests -p 'test_*.py' -v
+  OPENSSL_CONF="$PWD/deploy/openssl-psk.cnf" PYTHONPATH="$PWD/daemon" python3.14 -B deploy/ownership_interop.py
+  OPENSSL_CONF="$PWD/deploy/openssl-psk.cnf" PYTHONPATH="$PWD/daemon" python3.14 -B deploy/tls_interop_smoke.py
+  OPENSSL_CONF="$PWD/deploy/openssl-psk.cnf" PYTHONPATH="$PWD/daemon" python3.14 -B deploy/tls_interop_smoke.py --reject wrong-key
+  OPENSSL_CONF="$PWD/deploy/openssl-psk.cnf" PYTHONPATH="$PWD/daemon" python3.14 -B deploy/tls_interop_smoke.py --reject wrong-board
+  OPENSSL_CONF="$PWD/deploy/openssl-psk.cnf" PYTHONPATH="$PWD/daemon" python3.14 -B deploy/tls_interop_smoke.py --reject mutation
+  OPENSSL_CONF="$PWD/deploy/openssl-psk.cnf" PYTHONPATH="$PWD/daemon" python3.14 -B deploy/tls_interop_smoke.py --reject replayed-id
+  OPENSSL_CONF="$PWD/deploy/openssl-psk.cnf" PYTHONPATH="$PWD/daemon" python3.14 -B deploy/tls_interop_smoke.py --reject oversize
+  OPENSSL_CONF="$PWD/deploy/openssl-psk.cnf" PYTHONPATH="$PWD/daemon" python3.14 -B deploy/tls_interop_smoke.py --reject plaintext
+  OPENSSL_CONF="$PWD/deploy/openssl-psk.cnf" PYTHONPATH="$PWD/daemon" python3.14 -B deploy/owner_c_interop.py /tmp/libcdtls-owner.dylib
+  systemd-analyze verify deploy/cooldeckd.service
+Tests cover durable claim/lost reply/restart, recovery revocation of existing and
+new TLS sessions, stale handshake contexts, wrong/missing cert and board pin,
+same-key alternate certificate, strict proof/replay bindings, interprocess claim
+race, stale/no-wrap epochs, permissions/corruption, fsync poisoning and final Confirm.
+
+Production C bridge integration
+- deploy/ownership_interop.py exports TemporaryBoard, BOARD/KEY public fixtures,
+  generate_identity, proof_request, client_context and MemoryPeer.
+- TemporaryBoard.session() is the real daemon TLS session backed by temporary
+  synthetic ownership state. Feed bridge client ciphertext to session.feed(),
+  drain session.outgoing, parse session.request(), send status with
+  session.authorization and session.ownership_status(), or call
+  session.bind_owner(request) and session.respond(result) for ownership mutation.
+- These helpers generate only ephemeral synthetic test identities when explicitly
+  invoked; none are suitable for provisioning a real board.
+- Parent must verify production C bridge dual-mode interoperability, exact client
+  board-pin enforcement, actual controller-object decoding, real BlueZ indication
+  lifecycle, iPhone pending-key persistence/promotion and physical owner reconnect.
+- Read-only CLI smoke consumes the ownership response but prints only public
+  summary fields, never the certificate/challenge/status payload.
+
+Explicit preparation/deployment boundary (PARENT ONLY; not run here)
+An existing service-user-owned QR identity must already have been independently
+provisioned and authorized. Stop the service before preparing ownership state.
+Do not rerun QR seed to add ownership support.
+Install runtime code with umask 022 (not the private-state umask 077), then verify:
+  sudo -u cooldeck /opt/cooldeck/venv/bin/python -c 'import cooldeckd.__main__, cryptography'
+Private identity/state creation still uses explicit 0700 directories and 0600 files.
+Prepare as the service user:
+  sudo -u cooldeck /opt/cooldeck/venv/bin/cooldeckd prepare-state --identity /var/lib/cooldeck/identity/bootstrap.json --state-directory /var/lib/cooldeck/state --confirm prepare-owner-state
+This creates board signing material, not a new QR. It refuses preexisting state.
+After separately authorized package/service installation and state preparation,
+parent may reload/restart the service and perform approved physical verification.
+Recovery on the real board requires explicit confirmation; retaining QR remains
+recovery authority even for a former owner. Rollback must preserve both identity
+and ownership state, not delete/rotate credentials or reset epochs.
+
+Primary API sources
+https://docs.python.org/3.14/library/ssl.html
+https://cryptography.io/en/latest/x509/reference/
+https://docs.openssl.org/3.5/man1/openssl-verification-options/
+https://www.rfc-editor.org/rfc/rfc7515
+https://www.rfc-editor.org/rfc/rfc7518#section-3.4
+https://www.rfc-editor.org/rfc/rfc8446

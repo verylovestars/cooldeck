@@ -1,0 +1,31 @@
+// !$*UTF8*$!
+{
+ archiveVersion = 1;
+ classes = {};
+ objectVersion = 56;
+ objects = {
+  F00000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = USBFixtureApp.swift; sourceTree = "<group>"; };
+  F00000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CoolDeck/USBRecovery.swift; sourceTree = "<group>"; };
+  F00000000000000000000003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CoolDeck/WiFiProtocol.swift; sourceTree = "<group>"; };
+  F00000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CoolDeck/AuthenticatedStatus.swift; sourceTree = "<group>"; };
+  F00000000000000000000005 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../CoolDeck/SSHProfile.swift; sourceTree = "<group>"; };
+  B00000000000000000000001 = {isa = PBXBuildFile; fileRef = F00000000000000000000001; };
+  B00000000000000000000002 = {isa = PBXBuildFile; fileRef = F00000000000000000000002; };
+  B00000000000000000000003 = {isa = PBXBuildFile; fileRef = F00000000000000000000003; };
+  B00000000000000000000004 = {isa = PBXBuildFile; fileRef = F00000000000000000000004; };
+  B00000000000000000000005 = {isa = PBXBuildFile; fileRef = F00000000000000000000005; };
+  C00000000000000000000001 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = USBFixture.app; sourceTree = BUILT_PRODUCTS_DIR; };
+  C00000000000000000000002 = {isa = PBXGroup; children = (F00000000000000000000001, F00000000000000000000002, F00000000000000000000003, F00000000000000000000004, F00000000000000000000005, C00000000000000000000003); sourceTree = "<group>"; };
+  C00000000000000000000003 = {isa = PBXGroup; children = (C00000000000000000000001); name = Products; sourceTree = "<group>"; };
+  C00000000000000000000004 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (B00000000000000000000001, B00000000000000000000002, B00000000000000000000003, B00000000000000000000004, B00000000000000000000005); runOnlyForDeploymentPostprocessing = 0; };
+  C00000000000000000000005 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+  C00000000000000000000006 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+  C00000000000000000000007 = {isa = PBXNativeTarget; buildConfigurationList = C0000000000000000000000A; buildPhases = (C00000000000000000000004, C00000000000000000000005, C00000000000000000000006); buildRules = (); dependencies = (); name = USBFixture; productName = USBFixture; productReference = C00000000000000000000001; productType = "com.apple.product-type.application"; };
+  C00000000000000000000008 = {isa = PBXProject; attributes = {LastUpgradeCheck = 1600; }; buildConfigurationList = C00000000000000000000009; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = C00000000000000000000002; productRefGroup = C00000000000000000000003; projectDirPath = ""; projectRoot = ""; targets = (C00000000000000000000007); };
+  C00000000000000000000009 = {isa = XCConfigurationList; buildConfigurations = (C0000000000000000000000B); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+  C0000000000000000000000A = {isa = XCConfigurationList; buildConfigurations = (C0000000000000000000000C); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+  C0000000000000000000000B = {isa = XCBuildConfiguration; buildSettings = {SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SWIFT_VERSION = 5.0; CLANG_ENABLE_MODULES = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; }; name = Debug; };
+  C0000000000000000000000C = {isa = XCBuildConfiguration; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = app.cooldeck.verification.usb; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "USB Fixture"; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; TARGETED_DEVICE_FAMILY = 1; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; CODE_SIGN_STYLE = Automatic; MARKETING_VERSION = 1.0; CURRENT_PROJECT_VERSION = 1; }; name = Debug; };
+ };
+ rootObject = C00000000000000000000008;
+}

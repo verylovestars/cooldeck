@@ -1,0 +1,32 @@
+[Unit]
+Description=CoolDeck single Tailscale browser-login transaction
+
+[Service]
+Type=exec
+User=root
+Group=root
+StandardInput=socket
+StandardOutput=null
+StandardError=null
+ExecStart=/opt/cooldeck/venv/bin/python -I -B -m cooldeckd.tailscale_login_helper
+RuntimeMaxSec=25
+TimeoutStopSec=2
+UMask=0077
+LimitCORE=0
+MemoryMax=128M
+TasksMax=4
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_UNIX
+ReadWritePaths=/run/cooldeck

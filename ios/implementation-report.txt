@@ -1,0 +1,69 @@
+CoolDeck iOS local registry iteration
+
+Scope
+- ios/ only. Active OpenSpec is the target; coordinator owns spec reconciliation and shared protocol changes.
+- Native iPhone executable, iOS 16+, SwiftUI NavigationStack/List/Form, system typography/colors, growing rows, safe-area primary action, native modal alerts and destructive confirmation.
+- Follows approved Pencil Devices/Add/Detail information architecture; illustrative connected devices and backend actions are deliberately absent.
+
+Files
+- CoolDeck.xcodeproj/project.pbxproj: dependency-free executable iPhone target, generated Info.plist, camera purpose string, simulator/device configurations.
+- CoolDeck.xcodeproj/xcshareddata/xcschemes/CoolDeck.xcscheme: shared build/run/archive scheme.
+- CoolDeck/CoolDeckApp.swift: empty/known devices, QR add, naming, local save, honest detail, confirmed local forget, protected inactive-scene cover.
+- CoolDeck/DeviceRegistry.swift: versioned, atomic Keychain registry, duplicate protection, fail-closed load and mutation, retry UI.
+- CoolDeck/EnrollmentQR.swift: bounded strict v1 QR JSON parsing with exact fields, duplicate/escaped-key rejection, strict integer version, board ID and canonical 32-byte secret validation.
+- CoolDeck/QRScanner.swift: real VisionKit QR scanner with permission, availability and interruption handling.
+- Verification/main.swift: shared QR fixture parity and boundary/rejection harness (not linked into app).
+
+Real behavior
+- Starts empty; there are no seeded boards, fixture credentials, fake connections, provisioning results, mocked network transport, or management buttons.
+- Camera scans an actual QR. Unsupported camera/simulator and denied permission have an explicit fallback: paste the original QR JSON into a hidden SecureField. The app never automatically reads clipboard contents.
+- QR validation reveals only board ID; a user-supplied name and explicit Save device action retain it locally. Parsing and saving do not authenticate, enroll, establish ownership, or contact the board.
+- Re-adding a board fails without replacing its stored credential. Add/cancel/background clears transient input references; Swift String/Data storage does not promise forensic memory zeroization.
+- All metadata AND QR secret live in one non-synchronizing generic-password Keychain archive protected by kSecAttrAccessibleWhenUnlockedThisDeviceOnly. This intentionally avoids split metadata/secret commits: save and forget are each one Keychain operation, and visible state updates only on success. There is no ordinary plaintext device-list file.
+- Keychain archive is bounded to 100 local records. Read errors never initialize or overwrite the archive as empty. Successful last-record forget deletes the archive item.
+- Forget requires native destructive confirmation and explicitly says board ownership/network settings are unchanged; this is local credential removal, not board-side enrollment reset.
+- Detail uses Not connected, Not checked, Not verified and Owner not established. Capability availability is never guessed from board name, connectors, daemon executable presence or design samples.
+- Native controls provide labels, secure entry semantics, text-only status, Dynamic Type and VoiceOver grouping; board ID supports selection, secrets are never displayed or announced. Runtime VoiceOver/camera validation remains required.
+
+Commands for coordinator (working directory cooldeck)
+1. Shared fixture parity:
+   swiftc ios/CoolDeck/EnrollmentQR.swift ios/Verification/main.swift -o /tmp/cooldeck-verify-qr
+   /tmp/cooldeck-verify-qr protocol/fixtures.json
+2. Simulator build:
+   xcodebuild -project ios/CoolDeck.xcodeproj -scheme CoolDeck -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/CoolDeckDerivedData build
+   Do not disable code signing: simulator Keychain requires the signed application-identifier entitlement. Xcode performs simulator ad-hoc signing without a physical-device provisioning team.
+3. Existing available iOS 26.5 iPhone 17 Pro simulator:
+   xcrun simctl boot <SIMULATOR_UUID>
+   xcrun simctl bootstatus <SIMULATOR_UUID> -b
+   xcrun simctl install <SIMULATOR_UUID> /tmp/CoolDeckDerivedData/Build/Products/Debug-iphonesimulator/CoolDeck.app
+   xcrun simctl launch <SIMULATOR_UUID> app.cooldeck.iphone
+   xcrun simctl io <SIMULATOR_UUID> screenshot /tmp/cooldeck-devices.png
+   open -a Simulator
+   If the simulator is already booted, omit boot. Another coordinator-selected simulator UUID is equally valid.
+4. Physical device: open ios/CoolDeck.xcodeproj, select a development signing team and iPhone, then Run. No provisioning team or fabricated signing credentials are committed.
+
+Runtime acceptance checklist
+- Fresh registry shows no saved devices; Add is reachable at accessibility text sizes.
+- Paste the public protocol fixture ONLY in simulator verification, read QR, name board, save. Detail must state local-only/unverified ownership and unknown capabilities.
+- Terminate/relaunch app and verify the same board persists. Duplicate fixture add must show an error without altering existing record.
+- Invalid and oversized QR input must fail with fixed user-safe errors that do not echo the QR.
+- Forget -> Cancel retains device; Forget -> confirm removes it; terminate/relaunch stays empty.
+- Deny camera permission -> Settings/paste fallback; supported physical iPhone -> actual printed QR scan. Test camera interruption and background transition.
+- VoiceOver and AX largest text: labels and Save/Cancel/Forget remain reachable, secrets not spoken. Verify light/dark contrast and no clipped essential text.
+- No network/terminal/provisioning/recovery action can be invoked from any screen.
+
+Integration gates
+- Shared protocol explicitly blocks authenticated management pending reviewed standard handshake, board identity verification, owner possession/binding and replay profile. No custom security protocol has been implemented here.
+- Owner key algorithm/profile is not selected: app intentionally does not generate an unbound owner key or claim owner status. Later Keychain schema migration must preserve QR credentials and atomically attach real authenticated identity and owner/SSH key references.
+- No authenticated capability document source exists in this slice, so no available/unavailable reports or last-seen times are fabricated. Add authenticated observation decoding, explicit reason-code localization, cached timestamps and stale states only with real transport.
+- User-approved QR ownership recovery needs authenticated explicit replacement, atomic new-owner binding and old-session invalidation; scanning alone must never recover ownership or open a console.
+- User-approved Tailscale absent/install flow needs an authenticated daemon install capability/action with observed success/failure. Current UI reports Not checked, not Installed or Unavailable.
+- Photos-library QR import is not included; actual camera scan and explicit secure text paste are supported.
+- SSH pinning, verified PTY/Ghostty rendering, BLE, Wi-Fi, Tailscale and USB transport remain integration work, not simulated app features.
+
+Verification status
+- Worker inspected available simulator inventory: iOS 26.3 and 26.5 devices exist, including the UUID above.
+- Per concurrent-work instruction, worker did not run builds, tests, lint or formatters. Parent verified xcodebuild and Swift QR parity (3 valid records / 11 rejection cases). Initial unsigned simulator launch failed closed because CODE_SIGNING_ALLOWED=NO omitted app entitlements (confirmed using codesign); the corrected signed rebuild restored Keychain access.
+- Parent exercised the actual Simulator: empty list, public fixture paste/parse, named save, persistence after process restart, truthful unknown-state detail, and confirmed forget returning to empty; parent visually inspected the detail screenshot. Physical camera, VoiceOver, maximum Dynamic Type and hardware-management integration remain unverified.
+- Mechanical parser edit briefly replaced the declaration due to an incorrect line anchor; edit parser caught it immediately and the declaration was restored. No behavior/spec change was needed; coordinator may record the typo in its bug log if required by its workflow.
+- Backprop proposal for coordinator: signed simulator builds must retain the application-identifier entitlement and exercise a real Keychain read/write before registry acceptance; an unsigned compile-only pass does not prove secure storage works. Keep fail-closed storage behavior, never substitute plaintext persistence to make simulator verification pass.

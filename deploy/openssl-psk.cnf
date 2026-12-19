@@ -1,0 +1,16 @@
+# Dedicated cooldeckd process profile. Set OPENSSL_CONF before Python starts.
+openssl_conf = cooldeck_init
+config_diagnostics = 1
+
+[cooldeck_init]
+ssl_conf = cooldeck_ssl
+
+[cooldeck_ssl]
+system_default = cooldeck_tls
+
+[cooldeck_tls]
+MinProtocol = TLSv1.3
+MaxProtocol = TLSv1.3
+Ciphersuites = TLS_AES_128_GCM_SHA256
+Groups = X25519
+Options = -AllowNoDHEKEX,-SessionTicket

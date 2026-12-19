@@ -1,0 +1,15 @@
+[Unit]
+Description=CoolDeck owner-authorized recovery terminal socket
+
+[Socket]
+ListenStream=/run/cooldeck/recovery-terminal.sock
+Accept=yes
+SocketUser=root
+SocketGroup=cooldeck
+SocketMode=0660
+DirectoryMode=0755
+MaxConnections=1
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

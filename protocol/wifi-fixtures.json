@@ -1,0 +1,49 @@
+{
+  "warning": "PUBLIC DETERMINISTIC TEST MATERIAL ONLY. Never enrollment credentials or a real network password.",
+  "owner_fixture": "ownership-fixtures.json#owner",
+  "cases": [
+    {
+      "request": {
+        "version": 1,
+        "id": 2,
+        "operation": "wifi.scan",
+        "proof": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImNvb2xkZWNrLW93bmVyLXJlcXVlc3QrandzIn0.eyJ2ZXJzaW9uIjoxLCJib2FyZF9pZCI6IjAwMTEyMjMzNDQ1NTY2Nzc4ODk5YWFiYmNjZGRlZWZmIiwib3BlcmF0aW9uIjoid2lmaS5zY2FuIiwiY2hhbGxlbmdlIjoiQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3YyIsImVwb2NoIjoxLCJyZXF1ZXN0X2lkIjoyLCJjZXJ0aWZpY2F0ZV9zaGEyNTYiOiI2MDNiYTU2YzM2ZmMzYWQ0ODkwMmYyZThhMjc2OWY3MjgzZDFmYmNiYWZmMDU2YTJjYWUwMTkwZmJmY2MxMjgzIiwicGFyYW1ldGVycyI6eyJpbnRlcmZhY2UiOiJ3bGFuMCJ9fQ.npWJjjkVGPWJa_8lEyVfGh-eSTV5Zp-P57uHuUCkIj4bXBEfL9mqURLSQMNp_aAfv8chsgmJUP19r7UlyMhcPQ"
+      },
+      "payload": {
+        "version": 1,
+        "board_id": "00112233445566778899aabbccddeeff",
+        "operation": "wifi.scan",
+        "challenge": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+        "epoch": 1,
+        "request_id": 2,
+        "certificate_sha256": "603ba56c36fc3ad48902f2e8a2769f7283d1fbcbaff056a2cae0190fbfcc1283",
+        "parameters": {
+          "interface": "wlan0"
+        }
+      }
+    },
+    {
+      "request": {
+        "version": 1,
+        "id": 2,
+        "operation": "wifi.join",
+        "proof": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImNvb2xkZWNrLW93bmVyLXJlcXVlc3QrandzIn0.eyJ2ZXJzaW9uIjoxLCJib2FyZF9pZCI6IjAwMTEyMjMzNDQ1NTY2Nzc4ODk5YWFiYmNjZGRlZWZmIiwib3BlcmF0aW9uIjoid2lmaS5qb2luIiwiY2hhbGxlbmdlIjoiQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3Y0hCd2NIQndjSEJ3YyIsImVwb2NoIjoxLCJyZXF1ZXN0X2lkIjoyLCJjZXJ0aWZpY2F0ZV9zaGEyNTYiOiI2MDNiYTU2YzM2ZmMzYWQ0ODkwMmYyZThhMjc2OWY3MjgzZDFmYmNiYWZmMDU2YTJjYWUwMTkwZmJmY2MxMjgzIiwicGFyYW1ldGVycyI6eyJpbnRlcmZhY2UiOiJ3bGFuMCIsInNzaWRfaGV4IjoiZDA5YWQwYjBkMTg0ZDBiNSIsInNlY3VyaXR5Ijoid3BhLXBzayIsInBhc3N3b3JkIjoicHVibGljLWZpeHR1cmUtcGFzc3dvcmQifX0.x9QdD0Me2ikxLOb-yrh610pGx65WEACWLCTsliiGbZflK4M4q-VUWa3GC35lWQzZdluunpiI4bSvzP8fb60WAw"
+      },
+      "payload": {
+        "version": 1,
+        "board_id": "00112233445566778899aabbccddeeff",
+        "operation": "wifi.join",
+        "challenge": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+        "epoch": 1,
+        "request_id": 2,
+        "certificate_sha256": "603ba56c36fc3ad48902f2e8a2769f7283d1fbcbaff056a2cae0190fbfcc1283",
+        "parameters": {
+          "interface": "wlan0",
+          "ssid_hex": "d09ad0b0d184d0b5",
+          "security": "wpa-psk",
+          "password": "public-fixture-password"
+        }
+      }
+    }
+  ]
+}

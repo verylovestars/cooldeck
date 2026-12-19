@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENSSL_CONF: ${{ github.workspace }}/deploy/openssl-psk.cnf
+      PYTHONPATH: ${{ github.workspace }}/daemon
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Install daemon
+        env:
+          OPENSSL_CONF: ""
+        run: python -m pip install ./daemon
+      - name: Daemon tests
+        run: python -m unittest discover -s daemon/tests
+      - name: Protocol tests
+        run: python -m unittest discover -s protocol
+      - name: Ownership and TLS interop
+        run: |
+          python deploy/ownership_interop.py
+          python deploy/tls_interop_smoke.py
+          for case in wrong-key wrong-board mutation replayed-id oversize plaintext; do
+            python deploy/tls_interop_smoke.py --reject "$case"
+          done
+
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: QR and status checks
+        run: |
+          swiftc ios/CoolDeck/EnrollmentQR.swift ios/Verification/main.swift -o "$RUNNER_TEMP/verify-qr"
+          "$RUNNER_TEMP/verify-qr" protocol/fixtures.json
+          swiftc ios/CoolDeck/AuthenticatedStatus.swift ios/CoolDeck/WiFiProtocol.swift ios/Verification/status.swift -o "$RUNNER_TEMP/verify-status"
+          "$RUNNER_TEMP/verify-status"
+      - name: Build for simulator
+        run: |
+          xcodebuild -project ios/CoolDeck.xcodeproj -scheme CoolDeck \
+            -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            -onlyUsePackageVersionsFromResolvedFile build
+      - name: Verify app bundle
+        run: python3 ios/Verification/verify_bundle.py "$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/CoolDeck.app"

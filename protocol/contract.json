@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "status": "reviewed implementation contract; wire-compatible with the deployed v1 BLE service",
+  "authority": {
+    "source_of_truth": "Active OpenSpec cooldeck-headless-control artifacts and the referenced component profiles govern v1. This umbrella fixes shared framing, modes, operations, bounds and fixture ownership; a component profile may narrow only its named operation.",
+    "legacy_conflicts": [
+      "Legacy SPEC C19/V2 asks for a separately derived recovery credential. Approved OpenSpec instead makes the immutable QR PSK an offline ownership-recovery master: it can replace the owner only with explicit confirmation and proof of the proposed owner key; it never opens an admin PTY. Normal management and terminal access require the current owner mTLS identity plus a request signature.",
+      "Legacy SPEC C21/V4 assumes a short-lived single-use Tailscale credential erased by CoolDeck. Approved OpenSpec uses browser approval with no auth key. CoolDeck clears its URL reference on disconnect/background, but Tailscale and the browser may retain or reuse their state; only fresh authenticated connected state is success. No fake erasure or single-use claim is permitted."
+    ]
+  },
+  "components": {
+    "ble": "ble-transport.json",
+    "ownership": "ownership-profile.json",
+    "wifi": "wifi-profile.json",
+    "tailscale": "tailscale-profile.json",
+    "tailscale_install": "tailscale-install-profile.json",
+    "usb_recovery": "usb-recovery-profile.json",
+    "terminal": "terminal-profile.json",
+    "ssh": "ssh-profile.json"
+  },
+  "ble": {
+    "service_uuid": "d47c0001-7d53-4b90-a0de-1c2b3e4f5061",
+    "rx_uuid": "d47c0002-7d53-4b90-a0de-1c2b3e4f5061",
+    "tx_uuid": "d47c0003-7d53-4b90-a0de-1c2b3e4f5061",
+    "stream": "Ordered raw TLS bytes. Central writes RX with response; peripheral sends TX indications and waits for confirmation. Attribute chunks are at most 180 bytes and further limited by negotiated MTU. Subscribe before ClientHello.",
+    "limits": {"connections": 1, "queued_bytes_per_direction": 65536, "handshake_seconds": 30, "idle_seconds": 120, "indication_confirm_seconds": 10}
+  },
+  "tls": {
+    "version": "TLSv1.3 only",
+    "cipher": "TLS_AES_128_GCM_SHA256 only",
+    "key_exchange": "ephemeral X25519; PSK mode requires psk_dhe_ke",
+    "early_data": false,
+    "tickets_and_resumption": false,
+    "modes": {
+      "bootstrap-read-only": "Fresh external PSK from the QR's canonical 32-byte bootstrap_secret, identity exact board_id, successful Finished, session_reused true, and no peer certificate. It permits status plus owner.enroll/owner.recover only.",
+      "owner": "Fresh mutual certificate TLS with no PSK callback, non-reused session, exact stored board and current-owner DER leaf pins, and current owner epoch. It permits status and only the signed operations below."
+    },
+    "failure": "Any mode ambiguity, wrong QR, wrong pin, handshake failure, plaintext, early data or record failure exposes zero application bytes and destroys the session."
+  },
+  "application": {
+    "framing": "UTF-8 JSON object plus LF inside TLS. Reject duplicate keys including escaped-equivalent keys, unknown fields, invalid UTF-8, nonfinite numbers, bool-as-integer, fractional bindings and trailing data.",
+    "bounds": {"ordinary_frame_bytes_including_lf": 32768, "wifi_frame_bytes_including_lf": 16384, "tailscale_frame_bytes_including_lf": 4096, "terminal_json_frame_bytes_including_lf": 2048},
+    "sequence": "One connection-wide request id starts at 1, advances exactly once for each accepted request, is integer 1..4294967295, and never wraps. Replay, gap, wrong session challenge or changed signed fields fail before effects.",
+    "status": {"request_fields": ["version", "id", "operation"], "operation": "status", "modes": ["bootstrap-read-only", "owner"], "ssh_delivery": "Bootstrap receives only owner_required. Owner-authenticated pinned mTLS receives the fixed SSH account, port, locally read root-owned non-writable Ed25519 host-key fingerprint and bounded board-observed Tailscale/Wi-Fi routes. The phone accepts only source authenticated-board-status, orders Tailscale before Wi-Fi before USB, and never learns a pin from the SSH network."},
+    "bootstrap_signed_operations": ["owner.enroll", "owner.recover"],
+    "owner_signed_operations": ["wifi.scan", "wifi.join", "wifi.saved", "wifi.forget", "tailscale.login", "tailscale.install", "usb.enable", "usb.status", "usb.disable", "terminal.open"],
+    "owner_request": {
+      "outer_fields": ["version", "id", "operation", "proof"],
+      "jws": "RFC 7515 compact JWS, ES256, typ cooldeck-owner-request+jws, canonical unpadded base64url, exact 64-byte R||S signature, verified over original encoded signing input",
+      "payload_fields": ["version", "board_id", "operation", "challenge", "epoch", "request_id", "certificate_sha256", "parameters"],
+      "binding": "Exact outer operation/id, board, fresh 32-byte session challenge, current owner epoch and exact current owner certificate SHA-256. Parameters exist only inside the proof.",
+      "limits": {"proof_ascii_bytes": 4096, "header_decoded_bytes": 256, "payload_decoded_bytes": 2048, "signature_bytes": 64}
+    },
+    "terminal_frames": {
+      "header": "big-endian version u8, kind u8, nonzero stream u32, sequence u32, payload length u16",
+      "kinds": {"input": 1, "output": 2, "credit": 3, "resize": 4, "close": 5},
+      "payload_bytes": 1024,
+      "credit_max": 65536,
+      "dimensions": "columns and rows each 1..4096",
+      "transport": "Canonical unpadded base64url binary frame in the terminal JSON envelope; independent sequence starts at zero in each direction; duplicates, gaps and wrap terminate the session."
+    }
+  },
+  "capabilities": {
+    "document_bytes": 16384,
+    "required": ["ble_peripheral", "network_manager", "tailscale", "openssh", "usb_recovery"],
+    "statuses": ["available", "unavailable", "unknown"],
+    "semantics": "Availability is an observed backend prerequisite, never authorization, host identity, reachability, power sufficiency or operation success. Only runtime-discovered UDC identifiers may appear as USB controllers; host-only connectors never do."
+  },
+  "fixtures": {
+    "data_and_frames": "fixtures.json",
+    "owner_enrollment_and_recovery": "ownership-fixtures.json",
+    "all_owner_signed_operations": "owner-request-fixtures.json",
+    "legacy_wifi_subset": "wifi-fixtures.json",
+    "legacy_owner_status_without_ssh": "legacy-owner-status.json",
+    "rule": "All fixture keys, credentials, passwords, challenges and signatures are public deterministic test material. Fixed bytes must be consumed unchanged by independent Python, daemon/C and Swift implementations; never regenerate them during verification or provision them."
+  },
+  "compatibility": "Version 1 UUIDs, TLS profile, JSON envelopes, operation names, request sequence, JWS domains, bounds and PTY header are unchanged. A deployed legacy owner-authenticated v1 status that omits the later ssh field remains accepted only as exact local state legacy_metadata_unavailable/legacy_status_missing_ssh: owner status succeeds, while route, account, pin, trust and SSH profile remain absent and SSH stays disabled. Bootstrap omission maps only to owner_required. Any present ssh field is modern and remains strictly validated; null, partial or malformed metadata fails closed. This contract consolidates implemented behavior and adds fixture coverage; it does not deploy, migrate board state or add a second wire mode."
+}

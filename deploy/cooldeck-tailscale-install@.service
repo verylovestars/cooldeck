@@ -1,0 +1,33 @@
+[Unit]
+Description=CoolDeck single Tailscale package-install transaction
+
+[Service]
+Type=exec
+User=root
+Group=root
+StandardInput=socket
+StandardOutput=null
+StandardError=null
+ExecStart=/opt/cooldeck/venv/bin/python -I -B -m cooldeckd.tailscale_install_helper
+RuntimeMaxSec=95
+TimeoutStopSec=5
+UMask=0077
+LimitCORE=0
+MemoryMax=512M
+TasksMax=64
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+# apt/dpkg and the package maintainer scripts require broad root filesystem writes.
+# The security boundary is the fixed helper protocol and argv, not a false
+# capability sandbox around package installation.

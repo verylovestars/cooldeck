@@ -1,0 +1,2 @@
+# Root-equivalent recovery access; explicitly approved by the board owner.
+cooldeck-admin ALL=(ALL:ALL) NOPASSWD: ALL

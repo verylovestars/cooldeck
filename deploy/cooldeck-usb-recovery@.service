@@ -1,0 +1,32 @@
+[Unit]
+Description=CoolDeck single USB recovery control transaction
+
+[Service]
+Type=exec
+User=root
+Group=root
+StandardInput=socket
+StandardOutput=null
+StandardError=null
+ExecStart=/opt/cooldeck/venv/bin/python -I -B -m cooldeckd.usb_control_helper
+RuntimeMaxSec=25
+TimeoutStopSec=3
+UMask=0077
+LimitCORE=0
+MemoryMax=128M
+TasksMax=8
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+
+# ConfigFS, the selected UDC, interface addressing and systemd service control
+# require root writes. The signed operation/helper allowlist is the boundary.

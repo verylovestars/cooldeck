@@ -1,0 +1,52 @@
+Signed Wi-Fi integration handoff
+==============================
+No builds/tests/lint/formatters, device/network operations, SSH or production
+key/state actions were run by this worker; parent owns consolidated verification.
+
+From the cooldeck directory, with the existing Python 3.14 environment containing
+cryptography and dbus-next:
+
+  OPENSSL_CONF="$PWD/deploy/openssl-psk.cnf" PYTHONPATH="$PWD/daemon" python3.14 -B -m unittest discover -s daemon/tests -v
+  OPENSSL_CONF="$PWD/deploy/openssl-psk.cnf" PYTHONPATH="$PWD/daemon" python3.14 -B deploy/wifi_interop.py
+  OPENSSL_CONF="$PWD/deploy/openssl-psk.cnf" PYTHONPATH="$PWD/daemon" python3.14 -B deploy/wifi_interop.py --library /tmp/libcdtls-owner.dylib
+  OPENSSL_CONF="$PWD/deploy/openssl-psk.cnf" PYTHONPATH="$PWD/daemon" python3.14 -B deploy/owner_c_interop.py /tmp/libcdtls-owner.dylib
+
+The dylib path is the existing production C bridge build artifact, built by parent.
+The Wi-Fi helper exercises C cd_identity_sign with the public fixture key, real
+production SecureSession owner mTLS, strict request dispatch, isolated typed NM
+service model, TLS response decoding and replay rejection; it does not claim
+C BLE transport, real NetworkManager activation or native UI verification.
+
+For actual Swift-generated compact requests, write a temporary JSON file using
+protocol/wifi-fixtures.json's cases/request/payload shape, same public owner key
+and challenge, then run:
+
+  OPENSSL_CONF="$PWD/deploy/openssl-psk.cnf" PYTHONPATH="$PWD/daemon" python3.14 -B deploy/wifi_interop.py --requests /tmp/swift-wifi-requests.json
+
+The fixed challenge override is restricted to the isolated helper/tests; the
+production daemon always generates a fresh random challenge for every TLS session.
+Helper output contains only verification summaries, never proof/password bytes.
+
+Deployment/release gate (parent only, not executed here)
+-----------------------------------------------------
+Install deploy/cooldeck-wifi.rules root:root 0644 as
+/etc/polkit-1/rules.d/50-cooldeck-wifi.rules; do not run the daemon as root.
+Verify exact cooldeck service-user GetPermissions results change from auth to yes
+for wifi.scan, network-control and settings.modify.system, and verify an explicitly
+authorized real scan; do not grant other actions, set connection.permissions to the
+non-login service user, toggle radios, or replace existing profiles/QR/owner state.
+These actions allow broader system-profile/network control if cooldeck is
+compromised; only the authenticated application allowlist restricts operations.
+Profiles explicitly enable NetworkManager autoconnect and persist passwords for
+reconnection; NM can activate a retained profile later after failed/unknown join,
+which is not an application retry and must remain disclosed in the UI.
+
+Verify native selection/password/confirmation before any actual Join, unknown
+outcome retention and fresh status after interruption, both QR/owner reconnect,
+final BLE indication Confirm behavior, and unchanged BLE battery behavior.
+
+API grounding for before-effect guard placement:
+https://github.com/altdesktop/python-dbus-next/blob/master/dbus_next/aio/message_bus.py
+MessageBus.call invokes _call before its first await; SystemBus.call now uses a
+same-task asyncio timeout context, not wait_for scheduling a child between guard
+and enqueue, and invokes before_send immediately before the direct await.

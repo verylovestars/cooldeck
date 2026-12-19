@@ -1,0 +1,39 @@
+[Unit]
+Description=CoolDeck authenticated BLE ownership and signed Wi-Fi provisioning
+Requires=bluetooth.service
+After=bluetooth.service dbus.service
+ConditionPathExists=/var/lib/cooldeck/identity/bootstrap.json
+
+[Service]
+Type=simple
+User=cooldeck
+Group=cooldeck
+Environment=OPENSSL_CONF=/etc/cooldeck/openssl-psk.cnf
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+ExecStartPre=/opt/cooldeck/venv/bin/cooldeckd tls-profile
+ExecStart=/opt/cooldeck/venv/bin/cooldeckd serve --identity /var/lib/cooldeck/identity/bootstrap.json --state-directory /var/lib/cooldeck/state --adapter /org/bluez/hci0
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadOnlyPaths=/var/lib/cooldeck/identity
+ReadWritePaths=/var/lib/cooldeck/state
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,11 @@
+// Install as root:root 0644 in /etc/polkit-1/rules.d/50-cooldeck-wifi.rules.
+// These actions permit broader network/profile control if cooldeck is compromised.
+// Scan/join-only authorization is enforced by the authenticated daemon allowlist.
+polkit.addRule(function(action, subject) {
+    if (subject.user === "cooldeck" &&
+        (action.id === "org.freedesktop.NetworkManager.wifi.scan" ||
+         action.id === "org.freedesktop.NetworkManager.network-control" ||
+         action.id === "org.freedesktop.NetworkManager.settings.modify.system")) {
+        return polkit.Result.YES;
+    }
+});

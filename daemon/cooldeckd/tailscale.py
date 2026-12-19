@@ -182,7 +182,7 @@ class Tailscale:
     def _download(url, timeout=30):
         expected = urllib.parse.urlsplit(url)
         if (expected.scheme, expected.netloc) != ("https", "pkgs.tailscale.com") or not re.fullmatch(
-                r"/stable/(?:debian|ubuntu)/[a-z0-9-]+\\.(?:noarmor\\.gpg|tailscale-keyring\\.list)",
+                r"/stable/(?:debian|ubuntu)/[a-z0-9-]+\.(?:noarmor\.gpg|tailscale-keyring\.list)",
                 expected.path):
             raise BackendError("repository_download_failed")
         try:

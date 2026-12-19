@@ -165,6 +165,15 @@ class InstallBoundaryTests(unittest.IsolatedAsyncioTestCase):
                 Tailscale._download(url)
             opened.assert_not_called()
 
+    def test_official_download_policy_accepts_repository_files(self):
+        for suffix in (".noarmor.gpg", ".tailscale-keyring.list"):
+            url = "https://pkgs.tailscale.com/stable/debian/trixie" + suffix
+            with patch("cooldeckd.tailscale.urllib.request.urlopen") as opened:
+                response = opened.return_value.__enter__.return_value
+                response.url = url
+                response.read.return_value = b"content"
+                self.assertEqual(Tailscale._download(url), b"content")
+
 
 if __name__ == "__main__":
     unittest.main()

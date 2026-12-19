@@ -13,9 +13,9 @@ Only the latest commit on `main` is supported.
 - **The enrollment QR is a recovery master credential.** Anyone holding it, including a former owner, can reclaim the board. Store it offline and privately.
 - **The recovery terminal is equivalent to root.** `deploy/cooldeck-recovery.sudoers` gives `cooldeck-admin` passwordless sudo. Do not install the recovery terminal files unless you accept that.
 - **The service account has broad network control.** `deploy/cooldeck-wifi.rules` grants the `cooldeck` user NetworkManager permissions wider than the operations the daemon exposes. A compromise of that account could affect other connections.
-- **SSH host keys are pinned manually.** Get the fingerprint over a channel you already trust. The app does not trust a key on first use.
+- **SSH host keys are pinned through Bluetooth.** The board sends its host-key fingerprint inside the owner-authenticated session. The app never trusts a key it first sees on the network.
 
-The wire and authorization rules are in the `protocol/*-profile.json` files. The design rationale is in `openspec/changes/cooldeck-headless-control/design.md`.
+The wire and authorization rules are in the `protocol/*-profile.json` files. The trust model is described in [SPEC.md](SPEC.md#3-identities-and-trust).
 
 ## Test material
 

@@ -1,6 +1,5 @@
 {
   "version": 1,
-  "status": "implementation contract; current board remains unavailable because ConfigFS gadget support is not observed",
   "operations": ["usb.enable", "usb.status", "usb.disable"],
   "authorization": "Every operation is an exact cooldeck-owner-request+jws request inside fresh pinned current-owner mTLS. Bootstrap, unsigned, replayed, stale-owner and parameter-bearing variants outside the exact operation schema are rejected before helper access. USB attachment itself grants no authority.",
   "parameters": {

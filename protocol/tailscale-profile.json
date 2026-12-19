@@ -1,6 +1,5 @@
 {
   "version": 1,
-  "status": "browser-approval implementation contract; no auth-key enrollment",
   "operation": "tailscale.login",
   "request": "Explicit foreground confirmation freezes current owner, board and session before sending pinned owner mTLS plus cooldeck-owner-request+jws ES256 proof. Same board, challenge, epoch, certificate fingerprint and shared UInt32 sequence as Wi-Fi. Exact parameters: empty object. Bootstrap is denied before helper access; status never triggers login.",
   "response": "Exact version/id/ok/board_id/authorization/operation envelope. ok=true adds only login with exact outcome/state/url fields. outcome is authorization_required or unchanged. authorization_required requires signed_out and a validated URL; unchanged requires null URL and a listed non-login state. ok=false adds only error from the error allowlist. Integers reject bool/fractional types; duplicates and unknown fields fail closed.",

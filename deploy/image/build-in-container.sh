@@ -17,7 +17,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# Drop any trailing oowow metadata: it describes the original archive only.
+# Copy only up to the end of the root partition; anything after it is dropped.
 [[ $(sfdisk -d /input.img | grep -c 'start=') == 1 ]]
 read -r start size < <(sfdisk -d /input.img | sed -nE 's/.*start= *([0-9]+), size= *([0-9]+),.*/\1 \2/p')
 new_size=$((size + GROW_MIB * 2048))

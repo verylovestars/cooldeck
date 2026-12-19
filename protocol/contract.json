@@ -1,13 +1,6 @@
 {
   "version": 1,
-  "status": "reviewed implementation contract; wire-compatible with the deployed v1 BLE service",
-  "authority": {
-    "source_of_truth": "Active OpenSpec cooldeck-headless-control artifacts and the referenced component profiles govern v1. This umbrella fixes shared framing, modes, operations, bounds and fixture ownership; a component profile may narrow only its named operation.",
-    "legacy_conflicts": [
-      "Legacy SPEC C19/V2 asks for a separately derived recovery credential. Approved OpenSpec instead makes the immutable QR PSK an offline ownership-recovery master: it can replace the owner only with explicit confirmation and proof of the proposed owner key; it never opens an admin PTY. Normal management and terminal access require the current owner mTLS identity plus a request signature.",
-      "Legacy SPEC C21/V4 assumes a short-lived single-use Tailscale credential erased by CoolDeck. Approved OpenSpec uses browser approval with no auth key. CoolDeck clears its URL reference on disconnect/background, but Tailscale and the browser may retain or reuse their state; only fresh authenticated connected state is success. No fake erasure or single-use claim is permitted."
-    ]
-  },
+  "authority": "This file fixes shared framing, modes, operations, bounds and fixture ownership. A component profile may narrow only its named operation. SPEC.md describes the whole system.",
   "components": {
     "ble": "ble-transport.json",
     "ownership": "ownership-profile.json",
@@ -74,5 +67,5 @@
     "legacy_owner_status_without_ssh": "legacy-owner-status.json",
     "rule": "All fixture keys, credentials, passwords, challenges and signatures are public deterministic test material. Fixed bytes must be consumed unchanged by independent Python, daemon/C and Swift implementations; never regenerate them during verification or provision them."
   },
-  "compatibility": "Version 1 UUIDs, TLS profile, JSON envelopes, operation names, request sequence, JWS domains, bounds and PTY header are unchanged. A deployed legacy owner-authenticated v1 status that omits the later ssh field remains accepted only as exact local state legacy_metadata_unavailable/legacy_status_missing_ssh: owner status succeeds, while route, account, pin, trust and SSH profile remain absent and SSH stays disabled. Bootstrap omission maps only to owner_required. Any present ssh field is modern and remains strictly validated; null, partial or malformed metadata fails closed. This contract consolidates implemented behavior and adds fixture coverage; it does not deploy, migrate board state or add a second wire mode."
+  "compatibility": "Version 1 UUIDs, TLS profile, JSON envelopes, operation names, request sequence, JWS domains, bounds and PTY header are unchanged. A deployed legacy owner-authenticated v1 status that omits the later ssh field remains accepted only as exact local state legacy_metadata_unavailable/legacy_status_missing_ssh: owner status succeeds, while route, account, pin, trust and SSH profile remain absent and SSH stays disabled. Bootstrap omission maps only to owner_required. Any present ssh field is modern and remains strictly validated; null, partial or malformed metadata fails closed."
 }

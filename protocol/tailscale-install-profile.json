@@ -1,6 +1,5 @@
 {
   "version": 1,
-  "status": "reviewed implementation contract for explicit owner-confirmed package installation; no board deployment",
   "operation": "tailscale.install",
   "request": "Exact empty parameters signed with cooldeck-owner-request+jws inside fresh pinned owner mTLS. Explicit foreground confirmation freezes board, owner epoch/fingerprint and session challenge. Bootstrap, unsigned, replayed, parameter-bearing and background requests are rejected before helper access. Installation never supplies an auth key and never starts browser login.",
   "preconditions": "Only Linux systems mapped to an explicit supported Debian or Ubuntu codename and the fixed apt-get package manager are eligible. Any already installed package returns its observed current state unchanged without package or repository effects, including a stopped service. Unsupported OS/package manager and conflicting existing repository files fail before commit. Network reachability is not guessed; a failed official-source download reports repository_download_failed with unchanged repository files.",

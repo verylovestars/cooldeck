@@ -22,12 +22,27 @@ export PYTHONPATH="$PWD/daemon"
 .venv/bin/python deploy/tls_interop_smoke.py
 ```
 
-These use synthetic identities and need no board. The README has the iOS build command. More native checks are listed in the `ios/*-implementation-report.txt` files.
+These use synthetic identities and need no board. The README has the iOS build command.
+
+The native checks need a Mac with Homebrew's `openssl@3`:
+
+```sh
+SSL=/opt/homebrew/opt/openssl@3
+OUT=$(mktemp -d)
+cc -std=c11 -Wall -Wextra -Werror -dynamiclib -I$SSL/include ios/CoolDeck/CDTLS.c \
+  -L$SSL/lib -lssl -lcrypto -o $OUT/libcdtls.dylib
+.venv/bin/python ios/Verification/tls_interop.py $OUT/libcdtls.dylib --daemon-context
+.venv/bin/python deploy/owner_c_interop.py $OUT/libcdtls.dylib
+.venv/bin/python deploy/wifi_interop.py --library $OUT/libcdtls.dylib
+```
+
+The other programs in `ios/Verification/` cover single features of the app.
 
 Other scripts in `deploy/`, such as `ble_status_smoke.py` and `board_readonly_smoke.py`, contact a real board. Run them only against hardware you own.
 
 ## Rules for changes
 
+- Keep [SPEC.md](SPEC.md) describing the system as it is. Update it in the same commit as the behaviour.
 - Treat `protocol/` profiles and fixtures as a compatibility contract. Update the daemon, app and fixtures together.
 - Fail closed, and return fixed error codes instead of rejected input or system errors.
 - Never log secrets, passwords, signed payloads or terminal contents.

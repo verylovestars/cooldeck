@@ -3,14 +3,14 @@
 CoolDeck manages headless Linux boards from an iPhone, with no display, keyboard or serial cable. It sets up Wi-Fi and Tailscale over Bluetooth LE, opens SSH terminals with pinned host keys, and provides recovery access when the network is down.
 
 > [!WARNING]
-> CoolDeck is at version 0.1.0 and has been tried on one board, a Radxa Zero running Armbian. End-to-end acceptance on that board, physical USB recovery and VoiceOver testing are not finished. See the [task list](openspec/changes/cooldeck-headless-control/tasks.md). Read [SECURITY.md](SECURITY.md) before installing it on a board you care about.
+> CoolDeck is at version 0.1.0 and has been tried on one board, a Radxa Zero running Armbian. End-to-end acceptance on that board, physical USB recovery and VoiceOver testing are not finished. See the [known limits](SPEC.md#16-known-limits). Read [SECURITY.md](SECURITY.md) before installing it on a board you care about.
 
 ## Features
 
 - **Enrollment:** scan a per-board QR code, then bind the board to a key held in the iPhone Keychain.
 - **Wi-Fi:** scan, join and forget networks through NetworkManager.
 - **Tailscale:** install the package and approve login in a browser. CoolDeck never handles auth keys.
-- **SSH terminal:** Ghostty-based, with manually pinned host keys and no trust on first use.
+- **SSH terminal:** Ghostty-based, with host keys pinned through the owner-authenticated Bluetooth session and no trust on first use.
 - **Recovery:** a Bluetooth administrator terminal, or USB Ethernet on boards with a device-capable USB controller.
 
 ## How it works
@@ -34,8 +34,9 @@ The QR secret only allows read-only status and ownership enrollment or recovery.
 | `daemon/` | `cooldeckd`, the Linux service, and its tests |
 | `protocol/` | Wire profiles, shared fixtures and reference codec |
 | `deploy/` | systemd, polkit, sudoers and OpenSSL files, plus interop checks |
-| `design/` | Pencil source, previews and design review |
-| `openspec/` | Specifications, design decisions and task status |
+| `design/` | Pencil source and previews |
+
+[SPEC.md](SPEC.md) describes every part of the system in detail.
 
 ## Requirements
 
@@ -66,9 +67,9 @@ python3.14 -m venv .venv
 
 ## Deploy to a board
 
-[deploy/image](deploy/image/README.md) builds a ready-to-flash Armbian trixie arm64 image with its own enrollment QR. Each image is for one board only. It has been booted in QEMU, but Bluetooth, Wi-Fi and USB recovery have not been tested on the Khadas VIM3L it targets.
+[deploy/image](deploy/image/README.md) builds a ready-to-flash Armbian trixie arm64 image with its own enrollment QR. Each image is for one board only. It has been booted in QEMU, but Bluetooth, Wi-Fi and USB recovery have not been tested on a physical board running it.
 
-There is no installer for an existing system. Deploying to one means installing the files in `deploy/` by hand, creating the service account, and generating the board's identity and ownership state. [deploy/ble-verification.txt](deploy/ble-verification.txt) describes the state preparation step and its limits. Keep another way into the board while you do this.
+There is no installer for an existing system. Deploying to one means installing the files in `deploy/` by hand, creating the service account, and generating the board's identity and ownership state. [build-in-container.sh](deploy/image/build-in-container.sh) shows every file, its destination and the `seed` and `prepare-state` commands. Keep another way into the board while you do this.
 
 ## Development
 

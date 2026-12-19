@@ -1,22 +1,21 @@
 # CoolDeck image preparation
 
 Builds a CoolDeck image from an Armbian Debian trixie arm64 image with a single
-ext4 root partition. Checked with Khadas VIM3L Armbian 26.11.3. Needs Docker
-with privileged arm64 containers (OrbStack works).
+ext4 root partition. It has no board-specific settings. Needs Docker with
+privileged arm64 containers (OrbStack works).
 
 ```sh
 deploy/image/prepare-image.sh INPUT.img OUTPUT_DIRECTORY
-deploy/image/pack-oowow.py ORIGINAL.oowow.img.xz OUTPUT_DIRECTORY/image.img NAME.oowow.img.xz
 ```
 
-The second command is only needed for Khadas oowow. The input image is never written.
+The result is `OUTPUT_DIRECTORY/image.img`. The input image is never written.
 
 ## One image, one board
 
 Every run creates a new board ID, bootstrap secret and board certificate. Flash
 the result to one board only, then run the script again for the next one.
-`enrollment/qr.png` is the recovery credential for that board. The image and the
-`.xz` contain the same secret, so keep all of them private.
+`enrollment/qr.png` is the recovery credential for that board. The image
+contains the same secret, so keep both private.
 
 ## What changes in the image
 
@@ -33,4 +32,4 @@ the result to one board only, then run the script again for the next one.
 The build runs the daemon tests with the installed runtime, `systemd-analyze
 verify`, and fsck. The first image was also booted in QEMU with its own kernel
 and a virtual Bluetooth controller: no failed units, and BLE advertising active.
-Real VIM3L Bluetooth, Wi-Fi and USB recovery have not been tested.
+Bluetooth, Wi-Fi and USB recovery have not been tested on a physical board.
